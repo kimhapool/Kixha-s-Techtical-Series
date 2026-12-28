@@ -278,7 +278,15 @@ function stats(s, ...items) {
     )
     .join("");
   if (s.html !== html) {
+    const prev = $$(".metrics strong").map((n) => n.textContent);
     $(".metrics").innerHTML = html;
+    if (
+      s.diag &&
+      !s.held.size &&
+      prev[0] &&
+      prev[0] !== $(".metrics strong").textContent
+    )
+      $(".metrics strong").classList.add("pulseStat");
     s.html = html;
   }
 }
@@ -328,7 +336,7 @@ function diagnose(s) {
     last = s.events[0],
     avg = mean(s.times),
     n = s.downs.length,
-    all = $$(".key");
+    all = $$(".key:not(.system-key)");
   let hit = all.filter((k) => s.seen.has(k.dataset.code)).length;
   const measured = {
     all: [
@@ -386,6 +394,8 @@ function diagnose(s) {
   for (let el of all) {
     let code = el.dataset.code,
       v = s.seen.get(code) || 0;
+    if (el.classList.contains("down") && !s.held.has(code)) releaseKey(el);
+    if (s.held.has(code)) for (const a of el.getAnimations()) a.cancel();
     el.classList.toggle("down", s.held.has(code));
     el.classList.toggle("seen", v > 0);
     if (id === "heat" && v) {
@@ -418,15 +428,16 @@ function task(text, hint = "") {
   $("#hint").textContent = hint;
 }
 function chart(a, max) {
-  $("#plot").innerHTML = a
-    .slice(-45)
-    .map(
-      (n) =>
-        '<i style="height:' +
-        Math.min(100, Math.max(4, (n / max) * 100)) +
-        '%"></i>',
-    )
-    .join("");
+  const plot = $("#plot"),
+    values = a.slice(-45);
+  while (plot.childElementCount > values.length) plot.lastElementChild.remove();
+  values.forEach((n, i) => {
+    const bar =
+      plot.children[i] || plot.appendChild(document.createElement("i"));
+    bar.style.height = "100%";
+    bar.style.transform =
+      "scaleY(" + Math.min(1, Math.max(0.04, n / max)) + ")";
+  });
 }
 function startRound(s) {
   const id = s.id;
@@ -706,6 +717,11 @@ function inputKey(e) {
     repeat = !up && (held !== undefined || e.repeat);
   if (e.key === "HangulMode" || e.key === "HanjaMode")
     code = e.key === "HangulMode" ? "Lang1" : "Lang2";
+  if (layoutId() !== "kr") {
+    if (code === "Lang1") code = "AltRight";
+    if (code === "Lang2") code = "ControlRight";
+  }
+  repeat = !up && (s.held.has(code) || e.repeat);
   if (s.limit && s.started && t - s.started >= s.limit * 1000) {
     tick(s);
     return;
@@ -877,4 +893,3 @@ window.addEventListener("blur", () => {
   if (current && !current.paused && !current.ended && !$("dialog").open)
     testAction("pause");
 });
-

@@ -1,10 +1,17 @@
-# Kixha's Techtical Series · Keyboard 1.0.1
+# Kixha's Techtical Series · Keyboard 1.1.0
 
 ## 설치와 관리
 
 Windows 10 또는 11 x64와 WebView2 Runtime이 필요합니다. MSI를 실행하면 현재 사용자의 시작 메뉴에 앱이 등록됩니다. 설정 → 앱 → 설치된 앱에서 제거할 수 있습니다. 앱을 제거해도 적용한 Windows 설정은 유지됩니다. 적용 전에 원래 값을 프로필로 저장하면 복원하기 편합니다.
 
-홈에서 Keyboard를 엽니다. 관리에서 값 변경 → Windows에 적용 → 변경값 확인 → 적용을 누릅니다. 직전 설정 복원으로 이전 값을 불러온 후 한 번 더 적용합니다. 고정 키, 필터 키, 토글 키, 마우스 키의 단축키와 피드백은 Windows 버전과 접근성 정책의 영향을 받습니다. 키보드 배열은 화면 표시용입니다. 프로필은 Windows 설정 29개를 저장하며 불러온 후 적용이 필요합니다. 장치 개수는 Windows가 보고한 키보드 인터페이스 수입니다.
+홈에서 Keyboard를 엽니다. 관리에서 값 변경 → Windows에 적용 → 변경값 확인 → 적용을 누릅니다. 직전 설정 복원으로 이전 값을 불러온 후 한 번 더 적용합니다. 고정 키, 필터 키, 토글 키, 마우스 키의 단축키와 피드백은 Windows 버전과 접근성 정책의 영향을 받습니다. 키보드 배열은 화면 표시용입니다. 프로필은 Windows 설정 29개를 저장하며 불러온 후 적용이 필요합니다. 반복 대기는 키를 계속 누를 때 첫 글자와 자동 반복 시작 사이의 시간입니다. 반복 속도는 이후 글자가 반복되는 빈도를 조절합니다.
+
+## 시작과 키보드 자동 선택
+
+- 시작할 때 로고와 제품명이 나타납니다. 클릭이나 키 입력, 휠로 건너뜁니다. 설정 → 시작 애니메이션 → 다시 보기에서 재생할 수 있습니다. 동작 효과를 끄거나 Windows에서 애니메이션을 줄이면 연출이 생략됩니다.
+- 약 1.8초마다 장치 목록을 확인합니다. 새 외장 키보드를 우선하고 마지막 외장 키보드가 분리되면 노트북 내장 배열로 돌아옵니다. 관리에서 외장 키보드 버튼을 누르면 다른 외장 장치를 선택할 수 있습니다.
+- 장치명, USB 식별자, 보고된 키 수와 노트북 모델로 13개 배열 중 하나를 추정합니다. 수신기 공유, 무선 장치의 절전, 식별자가 같은 제품이나 특수 배열에서는 다를 수 있습니다. 배열 메뉴에서 직접 고른 값은 해당 기기에 저장됩니다. 자동을 선택하면 이 지정을 지웁니다. Windows 입력 언어와 실제 키 동작은 유지됩니다.
+- OMEN 16-ap1 내장 배열은 Fn과 전원까지 101개를 표시하며 전체 키 확인 목표는 99개입니다. 외장 연결과 분리 전환은 모의 장치 정보로 확인했습니다.
 
 ## 테스트
 
@@ -34,4 +41,4 @@ Pretendard 1.3.9, Lucide 1.96 및 WebView2 고지는 ui 폴더의 각 라이선�
 - [AMD Ryzen](https://www.amd.com/en/products/processors/desktops/ryzen.html), [Intel Core 사진 제공 TechPowerUp](https://www.techpowerup.com/cpu-specs/images/chips/3269-front.jpg)
 - [NVIDIA GeForce](https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/), [ASRock Radeon](https://www.asrock.com/Graphics-Card/photo/Radeon%20RX%207800%20XT%20Challenger%2016GB%20OC%28M1%29.png), [ASRock Arc](https://www.asrock.com/Graphics-Card/photo/Intel%20Arc%20B580%20Challenger%2012GB%20OC%28M1%29.png)
 - [입력 테스트 참고](https://keytest.co.kr/), [Windows 설정 API](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfow)
-
+- [VIA 키보드 자료](https://github.com/the-via/keyboards)에서 USB 제품 식별자와 대략적인 배열 구분을 추출했습니다. 797개 식별자가 있으며 실제 키 위치는 제품 옵션에 따라 다를 수 있습니다.

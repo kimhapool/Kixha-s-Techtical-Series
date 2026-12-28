@@ -26,7 +26,7 @@ function write(k, v) {
 }
 const pref = {
   theme: "light",
-  layout: "kr",
+
   hangul: true,
   motion: true,
   history: true,
@@ -135,6 +135,7 @@ function modal(title, body, ok = "", action = null) {
         "</footer>"
       : "");
   if (!d.open) d.showModal();
+  modalMotion(d);
 }
 function style() {
   document.body.dataset.theme =
@@ -144,8 +145,10 @@ function style() {
         : "light"
       : pref.theme;
   document.body.classList.toggle("still", !pref.motion);
+  stopMotion();
 }
 function nav(dest, tx = null) {
+  const from = page;
   if (current) stopTest();
   current = null;
   page = dest;
@@ -173,7 +176,7 @@ function nav(dest, tx = null) {
       : ib("home", "데스크탑", "Grid3x3") + (k ? "<b>Keyboard</b>" : "")) +
     "</div>" +
     (k
-      ? '<div class="tabs">' +
+      ? '<div class="tabs"><i class="tabFill"></i>' +
         btn(
           "manage",
           "관리",
@@ -204,6 +207,7 @@ function nav(dest, tx = null) {
   clock();
   if (page === "test") initTest(tx);
   if (page === "manage") dirty();
+  revealPage(from);
 }
 function clock() {
   if ($("time"))
@@ -377,13 +381,7 @@ const fields = [
 const names = { speed: "반복 속도", delay: "반복 대기", width: "커서 두께" };
 for (let [, , , id, items] of groups)
   items.forEach((label, i) => (names[id + fields[i]] = label));
-function layout() {
-  return select(
-    "layout",
-    { kr: "한국어 106키", us: "US 104키", tkl: "텐키리스", mac: "Mac" },
-    pref.layout,
-  );
-}
+
 function lockHTML() {
   return ["Caps Lock", "Num Lock", "Scroll Lock"]
     .map(
@@ -417,7 +415,7 @@ function manage() {
   return (
     '<div class="wrap"><div class="between title"><h1>내 키보드</h1><div class="bar">' +
     (previous ? ib("undo", "직전 설정 복원", "RotateCcw") : "") +
-    btn("devices", "입력 장치 " + (pc?.devices.length ?? "") + "개", "Cable") +
+    btn("devices", deviceLabel(), "Cable") +
     btn("profiles", "프로필", "Layers") +
     layout() +
     "</div></div>" +
@@ -529,7 +527,8 @@ function settings() {
       ) +
         field("키보드 배열", layout()) +
         field("한글 각인", sw("hangul", pref.hangul)) +
-        field("동작 효과", sw("motion", pref.motion)),
+        field("동작 효과", sw("motion", pref.motion)) +
+        field("시작 애니메이션", btn("replay", "다시 보기", "Play")),
     ) +
     group(
       "내 PC",
@@ -635,19 +634,18 @@ function photo(k) {
   };
   input.click();
 }
-function devices() {
-  modal(
-    "키보드 장치",
-    '<div id="devices">' +
-      (pc?.devices.length
-        ? pc.devices.map((s, i) => field(s, "<b>#" + (i + 1) + "</b>")).join("")
-        : "<p>감지된 장치가 없습니다.</p>") +
-      "</div><footer>" +
-      btn("refresh", "다시 검색", "RefreshCw") +
-      "</footer>",
-  );
-}
+
 function go(a) {
+  if (a === "replay") {
+    if (!motionOK()) return toast("동작 효과가 꺼져 있습니다.");
+    intro();
+    return;
+  }
+  if (a.startsWith("choose-")) {
+    chosenId = a.slice(7);
+    redrawKeys();
+    return;
+  }
   if (a === "dismiss") return $("dialog").close();
   if (a === "accept") {
     let action = modalAction;
@@ -835,14 +833,11 @@ document.addEventListener("input", (e) => {
 });
 document.addEventListener("change", (e) => {
   const t = e.target;
+  if (t.id === "layout") return changeLayout(t.value);
   if (!Object.hasOwn(pref, t.id)) return;
   pref[t.id] = t.type === "checkbox" ? t.checked : t.value;
   write("prefs", pref);
   style();
-  if (t.id === "layout") {
-    if (current) nav("test", current.id);
-    else if (page === "manage") nav(page);
-  }
 });
 function receive(data) {
   if (data.version) version = data.version;
@@ -852,6 +847,8 @@ function receive(data) {
   }
   if (data.pc) {
     pc = data.pc;
+    detectDevices(pc.devices, true);
+    if (current?.diag) redrawKeys();
     if (
       pc.mobile &&
       !/omen.*16[- ]ap1/i.test(pc.model) &&
@@ -859,11 +856,11 @@ function receive(data) {
     )
       post("picture");
     if (["home", "settings", "manage"].includes(page)) nav(page);
+    if (page === "home" && !splashOpen) revealPage("ready");
   }
-  if (data.devices) {
+  if (data.devices && pc) {
     pc.devices = data.devices;
-    if ($("#devices")) devices();
-    if (page === "manage") nav(page);
+    detectDevices(pc.devices);
   }
   if (data.status) {
     status = data.status;
@@ -901,6 +898,8 @@ window.addEventListener("keyup", (e) => {
   )
     post("locks");
 });
+deviceLayouts = read("deviceLayouts", {});
 style();
 nav("home");
+intro();
 post("init");

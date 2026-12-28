@@ -17,6 +17,26 @@ class SeriesWindow : Form
     }
     readonly WebView2 web = new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.FromArgb(202, 227, 255) };
     string laptop = "";
+    bool enumerating;
+    Keyboards.Device[] lastDevices = [];
+    readonly System.Windows.Forms.Timer scanTimer = new() { Interval = 1800 };
+    async Task RefreshKeyboards(bool force = false)
+    {
+        if (enumerating || !scanTimer.Enabled) return;
+        enumerating = true;
+        try
+        {
+            var found = await Task.Run(() => Keyboards.Scan(laptop.Length > 0));
+            if (!force && lastDevices.SequenceEqual(found)) return;
+            lastDevices = found;
+            Send(new { devices = found });
+        }
+        finally { enumerating = false; }
+    }
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        timer.Dispose(); scanTimer.Dispose(); base.OnFormClosed(e);
+    }
     const string Origin = "https://series.local/index.html";
     readonly System.Windows.Forms.Timer timer = new() { Interval = 4 * 60 * 60 * 1000 };
     [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(nint window, int attr, ref int value, int size);
@@ -31,6 +51,7 @@ class SeriesWindow : Form
         Size = new Size(Math.Min((int)(1210 * scale), area.Width), Math.Min((int)(820 * scale), area.Height));
         MinimumSize = new Size(Math.Min((int)(770 * scale), area.Width), Math.Min((int)(565 * scale), area.Height));
         MaximizedBounds = area; Controls.Add(web);
+        scanTimer.Tick += async (_, _) => await RefreshKeyboards();
         Shown += Open;
     }
     async void Open(object? sender, EventArgs args)
@@ -77,13 +98,14 @@ class SeriesWindow : Form
                 case "init":
                     Send(new { version = Updates.Current, locks = Keyboard.Locks() });
                     _ = UpdateState();
-                    var pc = await Task.Run(Hardware.Info); var info = JsonSerializer.SerializeToElement(pc); laptop = info.GetProperty("mobile").GetBoolean() ? info.GetProperty("model").GetString() ?? "" : ""; Send(new { pc });
+                    var pc = await Task.Run(Hardware.Info); var info = JsonSerializer.SerializeToElement(pc); laptop = info.GetProperty("mobile").GetBoolean() ? info.GetProperty("model").GetString() ?? "" : ""; lastDevices = info.GetProperty("devices").Deserialize<Keyboards.Device[]>() ?? [];
+                    Send(new { pc }); scanTimer.Start();
                     goto case "sync";
                 case "locks": Send(new { locks = Keyboard.Locks() }); break;
                 case "picture":
                     var photo = await Photos.Lookup(laptop); Send(new { photo }); break;
                 case "sync": Send(new { settings = Keyboard.Snapshot(), locks = Keyboard.Locks() }); break;
-                case "refresh": var devices = await Task.Run(Hardware.Devices); Send(new { devices }); break;
+                case "refresh": await RefreshKeyboards(true); break;
                 case "update": await UpdateState(); break;
                 case "toggle":
                     if (ContainsFocus) { Keyboard.Toggle(json.GetProperty("index").GetInt32()); await Task.Delay(90); }

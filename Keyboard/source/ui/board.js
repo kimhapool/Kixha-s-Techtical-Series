@@ -63,11 +63,65 @@ const keyName = (k) =>
         ? "Numpad" + k.slice(1)
         : k);
 const labels = { Lang1: "한/영", Lang2: "한자" };
+const extras = {
+  Fn: "Fn",
+  Copilot: "F23",
+  Play: "MediaPlayPause",
+  Calc: "LaunchApplication2",
+  Power: "Power",
+};
+Object.assign(alias, extras);
 function board() {
-  const compact = pref.layout === "tkl",
-    mac = pref.layout === "mac",
-    kr = pref.layout === "kr";
-  const lines = rows.slice();
+  const id = layoutId(),
+    compact = ["tkl", "tkliso"].includes(id),
+    mac = id === "mac",
+    kr = id === "kr";
+  let lines = rows.slice(),
+    cols = compact ? 74 : 92;
+  const main = rows.map((r) => r.split(" | ")[0]);
+  if (["usiso", "tkliso"].includes(id)) {
+    alias["ISO"] = "IntlBackslash";
+    lines[2] = lines[2].replace("\\:1.5", "Enter:1.5:2");
+    lines[3] = lines[3].replace("Enter:2.25", "\\:0.75 .:1.5");
+    lines[4] = lines[4].replace("Shift:2.25", "Shift:1.25 ISO");
+  }
+  const f = "Esc F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12";
+  const pad = rows.slice(1).map((r) => r.split(" | ")[2]);
+  if (id === "omen" || id === "laptopNum") {
+    lines = [
+      f + " Ins Del PrtSc Play Calc Power",
+      main[1] + " " + pad[0],
+      main[2] + " " + pad[1],
+      main[3] + " " + pad[2],
+      main[4].replace("ShiftR:2.75", "ShiftR:1.75 ↑") + " " + pad[3],
+      "Ctrl Fn Win Alt Space:5.5 AltR Copilot CtrlR:1.5 ← ↓ → N0 N.",
+    ];
+    cols = 76;
+  }
+  if (id === "ninety") {
+    lines = [
+      f + " .:2 PrtSc Ins Del Home",
+      main[1] + " " + pad[0],
+      main[2] + " " + pad[1],
+      main[3] + " " + pad[2],
+      main[4].replace("ShiftR:2.75", "ShiftR:1.75 ↑") + " " + pad[3],
+      "Ctrl:1.25 Win:1.25 Alt:1.25 Space:6.25 AltR Fn CtrlR ← ↓ → N0 N.",
+    ];
+    cols = 76;
+  }
+  if (["sixty", "sixtyfive", "seventyfive", "laptop"].includes(id)) {
+    cols = id === "sixty" ? 60 : 64;
+    lines = main.slice(1);
+    if (id !== "sixty") {
+      lines[0] += " Del";
+      lines[1] += " Home";
+      lines[2] += " PgUp";
+      lines[3] = lines[3].replace("ShiftR:2.75", "ShiftR:1.75 ↑ PgDn");
+      lines[4] = "Ctrl:1.25 Win:1.25 Alt:1.25 Space:6.25 AltR Fn CtrlR ← ↓ →";
+      if (id === "seventyfive" || id === "laptop")
+        lines.unshift(f + " PrtSc Ins End");
+    } else lines[0] = lines[0].replace("~", "Esc");
+  }
   if (kr)
     lines[5] = lines[5]
       .replace("Space:6.25", "Lang2 Space:5 Lang1")
@@ -89,7 +143,7 @@ function board() {
         if (compact && zone === 2) break;
         continue;
       }
-      const id = keyName(k);
+      const code = keyName(k);
       if (k !== ".") {
         let name =
           {
@@ -102,7 +156,7 @@ function board() {
             Lang2: "한자",
             Back: "⌫",
           }[k] || k;
-        if (id.startsWith("Numpad")) name = k.slice(1);
+        if (code.startsWith("Numpad")) name = k.slice(1);
         if (mac)
           name =
             {
@@ -113,7 +167,15 @@ function board() {
               Caps: "⇪",
               Shift: "⇧",
             }[name] || name;
-        labels[id] = name;
+        if (k === "Power") name = "⏻";
+        if (k === "Play") name = "▶Ⅱ";
+        if (k === "Copilot") name = "✦";
+        if (k === "ISO") name = "\\";
+        if (["omen", "laptop", "laptopNum"].includes(id) && pref.hangul) {
+          if (k === "AltR") name = "한/영";
+          if (k === "CtrlR") name = "한자";
+        }
+        labels[code] = name;
         const tone = [
           "Escape",
           "Enter",
@@ -122,9 +184,9 @@ function board() {
           "ArrowDown",
           "ArrowLeft",
           "ArrowRight",
-        ].includes(id)
+        ].includes(code)
           ? "accent"
-          : (w > 1 && id !== "Space") ||
+          : (w > 1 && code !== "Space") ||
               (y === 0 && Math.floor((+k.slice(1) - 1) / 4) % 2 === 1) ||
               zone === 1 ||
               k === "Menu"
@@ -132,11 +194,12 @@ function board() {
             : "";
         html +=
           '<span data-code="' +
-          id +
+          code +
           '" title="' +
-          id +
+          code +
           '" class="key ' +
           tone +
+          (["Power", "Fn"].includes(code) ? " system-key" : "") +
           '" style="grid-area:' +
           (y + 1) +
           " / " +
@@ -156,6 +219,14 @@ function board() {
   return (
     '<div class="boardbox"><div class="board ' +
     (compact ? "compact" : "") +
+    '" data-layout="' +
+    id +
+    '" style="grid-template-columns:repeat(' +
+    cols +
+    ",minmax(0,1fr));grid-template-rows:repeat(" +
+    lines.length +
+    ",minmax(0,1fr));aspect-ratio:" +
+    (cols >= 90 ? 3.51 : cols >= 74 ? 3.12 : lines.length === 5 ? 3.02 : 2.8) +
     '">' +
     html +
     "</div></div>"

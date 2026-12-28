@@ -4,7 +4,7 @@
   <UseWindowsForms>true</UseWindowsForms><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
   <AssemblyName>KixhaSeries</AssemblyName><ApplicationIcon>Keyboard.ico</ApplicationIcon>
   <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-  <Product>Kixha's Techtical Series</Product><Company>Kixha</Company><Version>1.0.1</Version>
+  <Product>Kixha's Techtical Series</Product><Company>Kixha</Company><Version>1.1.0</Version>
   <RuntimeIdentifier>win-x64</RuntimeIdentifier><SelfContained>true</SelfContained>
   <DebugType>none</DebugType><PublishSingleFile>true</PublishSingleFile><IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
 </PropertyGroup>
@@ -14,5 +14,3 @@
   <PackageReference Include="System.Management" Version="10.0.1" />
 </ItemGroup>
 <Target Name="RemoveUnusedWpf" BeforeTargets="ResolveAssemblyReferences"><ItemGroup><Reference Remove="@(Reference)" Condition="$([System.String]::Copy(%(Identity)).EndsWith(&quot;WebView2.Wpf.dll&quot;))" /></ItemGroup></Target></Project>
-
-

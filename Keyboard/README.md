@@ -1,10 +1,18 @@
 # Kixha's Techtical Series · Keyboard
 
-The first module in Kixha's Windows hardware suite. Version 1.0.1 opens a desktop with PC identification and a Keyboard launcher. The other three modules are reserved.
+The first module in Kixha's Windows hardware suite. Version 1.1.0 opens a desktop with PC identification and a Keyboard launcher. The other three modules are reserved.
 
-- [Kixha-Techtical-Series-1.0.1.msi](./Kixha-Techtical-Series-1.0.1.msi) installs the 64-bit app for the current Windows user. Requires Windows 10/11 and Microsoft Edge WebView2 Runtime.
+- [Kixha-Techtical-Series-1.1.0.msi](./Kixha-Techtical-Series-1.1.0.msi) installs the 64-bit app for the current Windows user. Requires Windows 10/11 and Microsoft Edge WebView2 Runtime.
 - [source/](./source/) includes C# and local UI sources, a Korean guide and the WiX build script.
 - [update.json](./update.json) contains the signed release manifest. The application checks at launch and every four hours, verifies the ECDSA signature and SHA-256 digest, and starts the staged Windows Installer update on exit. The MSI does not carry an Authenticode publisher signature.
+
+## New in 1.1.0
+
+The launch logo and title settle into the desktop. The dock, tab indicator, keycaps, panels and results now respond to navigation and input. Replay the opening in Settings or turn off motion there. The Windows reduced-motion preference is respected.
+
+An attached external keyboard takes priority. Disconnect it to return to the built-in laptop layout. Choose among multiple external keyboards under **관리**. If detection is inaccurate, select a layout once for that device. This affects the visual keyboard only.
+
+![Launch](./source/docs/splash.jpg)
 
 ## Install and try it
 
@@ -18,7 +26,6 @@ The first module in Kixha's Windows hardware suite. Version 1.0.1 opens a deskto
 
 ## Checks and limits
 
-The app has 29 Windows settings and 28 test modes. Automated input exercises cover the test screens, profile validation and a repeat-speed change and restore. Keyboard firmware, input methods and OS shortcuts can intercept events. Timings represent events delivered to the app. They cannot establish switch latency or USB polling rate. WMI can list several logical keyboard interfaces for one physical device.
+The app has 29 Windows settings and 28 test modes. Automated input exercises cover the test screens, profile validation and a repeat-speed change and restore. Keyboard firmware, input methods and OS shortcuts can intercept events. Timings represent events delivered to the app. They cannot establish switch latency or USB polling rate. The 13 visual layouts are estimates based on device metadata and model names. Receiver sharing and nonstandard keyboards can affect detection. External connect and disconnect scenarios were simulated. The built-in OMEN 16-ap1 keyboard was checked on hardware.
 
 PC model and vendor come from Windows. Desktop art uses representative CPU and discrete GPU photos. Laptop support includes the HyperX OMEN 16-ap1 family. When no bundled or custom laptop photo is available, the model name is used to request an exact title match on Wikimedia Commons. Availability varies. Use settings to set a custom photo. See the [Korean guide](./source/README.md) for limitations, attribution and build details.
-
