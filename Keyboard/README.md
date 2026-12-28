@@ -1,12 +1,16 @@
 # Kixha's Techtical Series · Keyboard
 
-The first module in Kixha's Windows hardware suite. Version 1.1.0 opens a desktop with PC identification and a Keyboard launcher. The other three modules are reserved.
+The first module in Kixha's Windows hardware suite. Version 1.2.0 opens a desktop with PC identification and a Keyboard launcher. The other three modules are reserved.
 
-- [Kixha-Techtical-Series-1.1.0.msi](./Kixha-Techtical-Series-1.1.0.msi) installs the 64-bit app for the current Windows user. Requires Windows 10/11 and Microsoft Edge WebView2 Runtime.
+- [Kixha-Techtical-Series-1.2.0.msi](./Kixha-Techtical-Series-1.2.0.msi) installs the 64-bit app for the current Windows user. Requires Windows 10/11 and Microsoft Edge WebView2 Runtime.
 - [source/](./source/) includes C# and local UI sources, a Korean guide and the WiX build script.
 - [update.json](./update.json) contains the signed release manifest. The application checks at launch and every four hours, verifies the ECDSA signature and SHA-256 digest, and starts the staged Windows Installer update on exit. The MSI does not carry an Authenticode publisher signature.
 
-## New in 1.1.0
+## New in 1.2.0
+
+The new desktop places the PC above a floating dock of original device illustrations. The management view now shows the detected keyboard's name and two-language key legends. Search the 28 tests by name or open the live layout preview to start a full keyboard check.
+
+![Desktop](./source/docs/home.jpg)
 
 The launch logo and title settle into the desktop. The dock, tab indicator, keycaps, panels and results now respond to navigation and input. Replay the opening in Settings or turn off motion there. The Windows reduced-motion preference is respected.
 

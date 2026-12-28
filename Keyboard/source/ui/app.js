@@ -154,6 +154,7 @@ function nav(dest, tx = null) {
   page = dest;
   if (dest === "manage" || dest === "tests") lastTab = dest;
   document.body.classList.toggle("home", page === "home");
+  document.body.dataset.page = page;
   let tab = page === "test" ? "tests" : page;
   const k = tab === "manage" || tab === "tests";
   $("header").innerHTML =
@@ -262,12 +263,12 @@ function home() {
       esc(pc.model) +
       '">' +
       esc(pc.model).replace(/ (16-ap1xxx)$/, " <span>$1</span>") +
-      '</h1><div class="spec">' +
+      '</h1><div class="parts"><div class="spec">' +
       svg("Cpu") +
       esc(pc.cpu || "CPU") +
       "</div>" +
       (gpu ? '<div class="spec">' + svg("Monitor") + esc(gpu) + "</div>" : "") +
-      '</div><div class="product ' +
+      '</div></div><div class="product ' +
       (pc.mobile ? "mobile" : "desktop") +
       '">' +
       (pc.mobile
@@ -298,10 +299,11 @@ function home() {
           '" ' +
           (i === 2 ? 'data-a="manage"' : 'disabled title="준비 중"') +
           "><i>" +
-          svg(["Monitor", "MousePointer2", "Keyboard", "AudioLines"][i], 48) +
+          '<img alt="" src="' +
+          ["monitor", "mouse", "keyboard", "audio"][i] +
+          '.svg">' +
           "</i><span>" +
           name +
-          (i === 2 ? "" : svg("Lock", 13)) +
           "</span></button>",
       )
       .join("") +
@@ -408,12 +410,18 @@ function manage() {
         max +
         '" value="' +
         draft[id] +
-        '"><output>' +
+        '" style="--filled:' +
+        ((draft[id] - min) / (max - min)) * 100 +
+        '%"><output>' +
         unit(draft[id]) +
         "</output>",
     );
   return (
-    '<div class="wrap"><div class="between title"><h1>내 키보드</h1><div class="bar">' +
+    '<div class="wrap"><div class="between title"><h1 id="boardTitle" title="' +
+    esc(activeDevice()?.name || "키보드") +
+    '">' +
+    esc(activeDevice()?.name || "내 키보드") +
+    '</h1><div class="bar">' +
     (previous ? ib("undo", "직전 설정 복원", "RotateCcw") : "") +
     btn("devices", deviceLabel(), "Cable") +
     btn("profiles", "프로필", "Layers") +
@@ -821,8 +829,14 @@ document.addEventListener("click", (e) => {
 $("#resize").onmousedown = () => post("resize");
 document.addEventListener("input", (e) => {
   let t = e.target;
+  if (t.id === "findTest") return filterLibrary(t.value);
   if (t.hasAttribute("data-setting")) {
     draft[t.id] = t.type === "range" ? +t.value : +t.checked;
+    if (t.type === "range")
+      t.style.setProperty(
+        "--filled",
+        ((t.value - t.min) / (t.max - t.min)) * 100 + "%",
+      );
     if (t.type === "range")
       t.nextElementSibling.textContent =
         t.id === "delay"

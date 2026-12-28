@@ -169,7 +169,7 @@ function board() {
             }[name] || name;
         if (k === "Power") name = "⏻";
         if (k === "Play") name = "▶Ⅱ";
-        if (k === "Copilot") name = "✦";
+        if (k === "Copilot") name = "Copilot";
         if (k === "ISO") name = "\\";
         if (["omen", "laptop", "laptopNum"].includes(id) && pref.hangul) {
           if (k === "AltR") name = "한/영";

@@ -37,24 +37,34 @@ function library() {
   const tiles = catalog
     .slice(0, 3)
     .map(
-      ([id, name, ic], i) =>
+      ([id, name], i) =>
         '<button data-a="test-' +
         id +
-        '" class="feature glass ' +
+        '" class="feature ' +
         id +
         '"><span>' +
         name +
-        svg("ArrowRight", 21) +
-        '</span><div class="art">' +
+        svg("ArrowRight", 19) +
+        "</span>" +
         (i === 0
-          ? "<i>⌘</i><i>K</i>"
+          ? '<div class="instrument" aria-hidden="true">' + board() + "</div>"
           : i === 1
-            ? '<div class="pulse">' + svg("Activity", 92) + "</div>"
-            : "<i>A</i><i>가</i>") +
-        "</div></button>",
+            ? '<div class="meterArt" aria-hidden="true">' +
+              [
+                3, 6, 4, 11, 9, 6, 5, 11, 16, 12, 8, 10, 17, 20, 12, 9, 19, 23,
+                16, 10, 5, 7, 3,
+              ]
+                .map(
+                  (v, i) =>
+                    '<i style="--level:' + v + ";--index:" + i + '"></i>',
+                )
+                .join("") +
+              "</div>"
+            : '<div class="typeArt" aria-hidden="true">Aa<span>가</span><i></i></div>') +
+        "</button>",
     )
     .join("");
-  const list = (from, to, color) =>
+  const list = (from, to) =>
     catalog
       .slice(from, to)
       .map(
@@ -62,34 +72,42 @@ function library() {
           '<button class="testrow" data-a="test-' +
           id +
           '">' +
-          tag(ic, color) +
+          svg(ic, 18) +
           name +
-          svg("ChevronRight", 16) +
+          svg("ChevronRight", 15) +
           "</button>",
       )
       .join("");
   return (
-    '<div class="wrap"><div class="between title"><h1>키보드 테스트</h1>' +
-    btn("history", "기록", "History") +
-    '</div><div class="features">' +
+    '<div class="wrap library"><div class="between title"><h1>키보드 테스트</h1><label class="search"><svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none"><circle cx="8" cy="8" r="6"/><path d="M12 12l6 6"/></svg><input type="search" id="findTest" placeholder="테스트 검색" aria-label="테스트 검색" maxlength="64"></label></div><div class="features">' +
     tiles +
     '</div><div class="columns">' +
     [
-      ["입력 진단", 3, 12, "blue"],
-      ["속도와 정밀도", 12, 20, "violet"],
-      ["패턴과 타이핑", 20, 28, "green"],
+      ["입력 진단", 3, 12],
+      ["속도와 정밀도", 12, 20],
+      ["패턴과 타이핑", 20, 28],
     ]
       .map(
-        ([title, start, end, color]) =>
-          '<section class="glass"><h3>' +
-          title +
-          "</h3>" +
-          list(start, end, color) +
-          "</section>",
+        ([title, start, end]) =>
+          "<section><h3>" + title + "</h3>" + list(start, end) + "</section>",
       )
       .join("") +
-    "</div></div>"
+    '</div><div class="noMatch" role="status" hidden>일치하는 테스트가 없습니다.</div></div>'
   );
+}
+function filterLibrary(value) {
+  const normalized = (v) => v.toLowerCase().replace(/\s/g, "");
+  const query = normalized(value);
+  let total = 0;
+  for (const [id, name] of catalog) {
+    const hit = normalized(name + " " + id).includes(query);
+    $('[data-a="test-' + id + '"]').hidden = !hit;
+    if (hit) total++;
+  }
+  for (const group of $$(".features,.columns section")) {
+    group.hidden = !group.querySelector("button:not([hidden])");
+  }
+  $(".noMatch").hidden = total > 0;
 }
 const samples = {
   typing: [

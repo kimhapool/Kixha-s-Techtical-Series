@@ -133,6 +133,9 @@ function devices() {
   );
 }
 function redrawKeys() {
+  const title = $("#boardTitle");
+  if (title)
+    title.title = title.textContent = activeDevice()?.name || "내 키보드";
   const picker = $("#layout");
   if (picker) picker.outerHTML = layout();
   const button = $('[data-a="devices"]');
