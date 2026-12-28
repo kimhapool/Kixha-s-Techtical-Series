@@ -1,0 +1,108 @@
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+using System.Text.Json;
+using System.Runtime.InteropServices;
+using System.Reflection;
+
+class SeriesWindow : Form
+{
+    [STAThread]
+    static void Main()
+    {
+        using var single = new Mutex(true, @"Local\KixhaTechticalSeries", out var first);
+        if (!first) return;
+        ApplicationConfiguration.Initialize();
+        Application.Run(new SeriesWindow());
+        Updates.InstallOnExit();
+    }
+    readonly WebView2 web = new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.FromArgb(202, 227, 255) };
+    string laptop = "";
+    const string Origin = "https://series.local/index.html";
+    readonly System.Windows.Forms.Timer timer = new() { Interval = 4 * 60 * 60 * 1000 };
+    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(nint window, int attr, ref int value, int size);
+    public SeriesWindow()
+    {
+        Text = "Kixha's Techtical Series";
+        Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        StartPosition = FormStartPosition.CenterScreen;
+        FormBorderStyle = FormBorderStyle.None;
+        var area = Screen.PrimaryScreen!.WorkingArea;
+        float scale = DeviceDpi / 96f;
+        Size = new Size(Math.Min((int)(1210 * scale), area.Width), Math.Min((int)(820 * scale), area.Height));
+        MinimumSize = new Size(Math.Min((int)(770 * scale), area.Width), Math.Min((int)(565 * scale), area.Height));
+        MaximizedBounds = area; Controls.Add(web);
+        Shown += Open;
+    }
+    async void Open(object? sender, EventArgs args)
+    {
+        try
+        {
+            int round = 2; DwmSetWindowAttribute(Handle, 33, ref round, 4);
+            var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KixhaSeries", "Browser"));
+            await web.EnsureCoreWebView2Async(env);
+            var core = web.CoreWebView2;
+            core.SetVirtualHostNameToFolderMapping("series.local", Path.Combine(AppContext.BaseDirectory, "ui"), CoreWebView2HostResourceAccessKind.Deny);
+            var s = core.Settings;
+            s.AreBrowserAcceleratorKeysEnabled = false; s.AreDefaultContextMenusEnabled = false; s.AreDevToolsEnabled = false;
+            s.IsZoomControlEnabled = false; s.IsStatusBarEnabled = false; s.IsNonClientRegionSupportEnabled = true;
+            s.AreHostObjectsAllowed = false; s.IsPasswordAutosaveEnabled = false; s.IsGeneralAutofillEnabled = false;
+            core.NewWindowRequested += (_, e) => e.Handled = true;
+            core.NavigationStarting += (_, e) => e.Cancel = e.Uri != Origin;
+            core.PermissionRequested += (_, e) => e.State = CoreWebView2PermissionState.Deny;
+            core.WebMessageReceived += Dispatch;
+            core.Navigate(Origin);
+            timer.Tick += async (_, _) => await UpdateState(); timer.Start();
+        }
+        catch { MessageBox.Show("Microsoft Edge WebView2 런타임을 설치하거나 복구한 후 다시 실행하세요.", Text); Close(); }
+    }
+    void Send(object value)
+    {
+        if (!IsDisposed && !web.IsDisposed && web.CoreWebView2?.Source == Origin) web.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(value));
+    }
+    async Task UpdateState() { Send(new { status = "확인 중" }); var status = await Updates.Check(); Send(new { status }); }
+    async void Dispatch(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
+    {
+        if (e.Source != Origin) return;
+        try
+        {
+            using var message = JsonDocument.Parse(e.WebMessageAsJson);
+            var json = message.RootElement;
+            switch (json.GetProperty("op").GetString())
+            {
+                case "close": Close(); break;
+                case "min": WindowState = FormWindowState.Minimized; break;
+                case "max":
+                    MaximizedBounds = new Rectangle(Point.Empty, Screen.FromControl(this).WorkingArea.Size);
+                    WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized; break;
+                case "init":
+                    Send(new { version = Updates.Current, locks = Keyboard.Locks() });
+                    _ = UpdateState();
+                    var pc = await Task.Run(Hardware.Info); var info = JsonSerializer.SerializeToElement(pc); laptop = info.GetProperty("mobile").GetBoolean() ? info.GetProperty("model").GetString() ?? "" : ""; Send(new { pc });
+                    goto case "sync";
+                case "locks": Send(new { locks = Keyboard.Locks() }); break;
+                case "picture":
+                    var photo = await Photos.Lookup(laptop); Send(new { photo }); break;
+                case "sync": Send(new { settings = Keyboard.Snapshot(), locks = Keyboard.Locks() }); break;
+                case "refresh": var devices = await Task.Run(Hardware.Devices); Send(new { devices }); break;
+                case "update": await UpdateState(); break;
+                case "toggle":
+                    if (ContainsFocus) { Keyboard.Toggle(json.GetProperty("index").GetInt32()); await Task.Delay(90); }
+                    Send(new { locks = Keyboard.Locks() }); break;
+                case "apply":
+                    var changes = json.GetProperty("values").Deserialize<Dictionary<string, int>>()!;
+                    Keyboard.Apply(changes);
+                    Send(new { settings = Keyboard.Snapshot(), ok = true }); break;
+                case "resize":
+                    if (WindowState == FormWindowState.Normal && Control.MouseButtons == MouseButtons.Left)
+                    {
+                        Capture = false; ReleaseCapture(); SendMessage(Handle, 0x112, 0xF008, 0);
+                    }
+                    break;
+            }
+        }
+        catch (InvalidOperationException err) { Send(new { error = err.Message }); }
+        catch { Send(new { error = "요청을 처리하지 못했습니다. 설정을 다시 확인하세요." }); }
+    }
+    [DllImport("user32.dll")] static extern bool ReleaseCapture();
+    [DllImport("user32.dll")] static extern nint SendMessage(nint h, int msg, nint p, nint l);
+}

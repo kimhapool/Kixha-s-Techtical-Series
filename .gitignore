@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+**/dist/
+**/node_modules/
+*.pfx
+*.key
+*.user
+*.pdb
+.env
+*.wixpdb

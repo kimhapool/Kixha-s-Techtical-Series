@@ -1,0 +1,24 @@
+# Kixha's Techtical Series · Keyboard
+
+The first module in Kixha's Windows hardware suite. Version 1.0.1 opens a desktop with PC identification and a Keyboard launcher. The other three modules are reserved.
+
+- [Kixha-Techtical-Series-1.0.1.msi](./Kixha-Techtical-Series-1.0.1.msi) installs the 64-bit app for the current Windows user. Requires Windows 10/11 and Microsoft Edge WebView2 Runtime.
+- [source/](./source/) includes C# and local UI sources, a Korean guide and the WiX build script.
+- [update.json](./update.json) contains the signed release manifest. The application checks at launch and every four hours, verifies the ECDSA signature and SHA-256 digest, and starts the staged Windows Installer update on exit. The MSI does not carry an Authenticode publisher signature.
+
+## Install and try it
+
+1. Download and run the MSI. Launch **Kixha's Techtical Series** from Start and open **Keyboard**.
+2. Open **관리** for keyboard settings and local profiles. Changes to Windows affect the active user across apps. Review the changes before applying them. The three lock keys switch immediately.
+3. In **테스트**, choose a diagnostic or practice mode. Press Ctrl + Shift + P to pause a captured key test. Results are available from the history button. Turn off local result storage in settings if preferred.
+
+![Keyboard management](./source/docs/manage.jpg)
+
+![Keyboard tests](./source/docs/tests.jpg)
+
+## Checks and limits
+
+The app has 29 Windows settings and 28 test modes. Automated input exercises cover the test screens, profile validation and a repeat-speed change and restore. Keyboard firmware, input methods and OS shortcuts can intercept events. Timings represent events delivered to the app. They cannot establish switch latency or USB polling rate. WMI can list several logical keyboard interfaces for one physical device.
+
+PC model and vendor come from Windows. Desktop art uses representative CPU and discrete GPU photos. Laptop support includes the HyperX OMEN 16-ap1 family. When no bundled or custom laptop photo is available, the model name is used to request an exact title match on Wikimedia Commons. Availability varies. Use settings to set a custom photo. See the [Korean guide](./source/README.md) for limitations, attribution and build details.
+
