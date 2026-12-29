@@ -1,12 +1,16 @@
 # Kixha's Techtical Series · Keyboard
 
-The first module in Kixha's Windows hardware suite. Version 1.4.0 opens a desktop with PC identification and a Keyboard launcher. The other three modules are reserved.
+The first module in Kixha's Windows hardware suite. Version 1.5.0 opens a desktop with Keyboard and [Mouse](../Mouse/) launchers.
 
-- [Kixha-Techtical-Series-1.4.0.msi](./Kixha-Techtical-Series-1.4.0.msi) installs the 64-bit app for the current Windows user. Requires Windows 10/11 and Microsoft Edge WebView2 Runtime.
+- [Kixha-Techtical-Series-1.5.0.msi](./Kixha-Techtical-Series-1.5.0.msi) installs the 64-bit app for the current Windows user. Requires Windows 10/11 and Microsoft Edge WebView2 Runtime.
 - [source/](./source/) includes C# and local UI sources, a Korean guide and the WiX build script.
 - [update.json](./update.json) contains the signed release manifest. The application checks at launch and every four hours, verifies the ECDSA signature and SHA-256 digest, and starts the staged Windows Installer update on exit. The MSI does not carry an Authenticode publisher signature.
 
-## New in 1.4.0
+## New in 1.5.0
+
+The desktop now includes [Mouse management, tests and Orbital Break](../Mouse/). Build from the entire repository so the host can include the sibling Mouse sources.
+
+## Keyboard game
 
 **Keyboard → 미니게임 → 한강 스프린트** opens a boat race. Each keyboard stands on two deck supports and leans against the inner wall, driving the oars from inside the boat. Alternate F and J, steer with A/D or the left and right arrows, and cross the gold gates for a speed boost. Choose 300 m at sunset, 600 m in daylight or 1 km at night. The course is a fictional gorge with stone arches, steep banks and trees.
 

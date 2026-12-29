@@ -205,7 +205,8 @@ function animateKeys() {
 }
 function revealPage(from) {
   if (!motionOK() || splashOpen) return;
-  const dest = page;
+  const dest = PointerUI.tab(page) || page;
+  from = PointerUI.tab(from) || from;
   if (from === dest && dest !== "test") return;
   const dir =
     dest === "manage" || (from === "test" && dest === "tests") ? -1 : 1;
@@ -259,7 +260,9 @@ function revealPage(from) {
   );
   if (dest === "game") return;
   if (dest === "manage") {
-    animateKeys();
+    if (page === "mManage")
+      cascade($$(".mouseLayout>*,.mouseRows section"), 40, 28);
+    else animateKeys();
     cascade($$(".locks button"), 150, 40, 8);
     cascade($$(".grid section"), 100, 32);
   } else if (dest === "tests") {

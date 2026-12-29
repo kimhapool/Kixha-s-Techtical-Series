@@ -48,21 +48,21 @@ static class Keyboards
             if (!path.StartsWith(@"\\?\")) continue;
             path = path.Substring(4).Split("#{")[0].Replace('#', '\\');
             uint bytes = 32; byte[] info = new byte[bytes]; info[0] = 32;
-            int keys = ReadRaw(device.handle, 0x2000000B, info, ref bytes) == uint.MaxValue ? 0 : BitConverter.ToInt32(info, 28);
+            int keys = ReadRaw(device.handle, 0x2000000B, info, ref bytes) == uint.MaxValue ? 0 : BitConverter.ToInt32(info, device.type == 0 ? 12 : 28);
             yield return (path, keys, device.type == 0);
         }
     }
     static bool Has(string value, string pattern) => Regex.IsMatch(value, pattern, RegexOptions.IgnoreCase);
     static string Token(string key) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key)))[..20];
     static string ContainerId(uint node) => Convert.ToHexString(Property(node, Container));
-    public static Device[] Scan(bool mobile)
+    public static Device[] Scan(bool mobile, bool mice = false)
     {
         var items = Interfaces().ToList();
         var mouseIds = new HashSet<string>();
         foreach (var item in items.Where(i => i.mouse))
             if (CM_Locate_DevNodeW(out var m, item.path, 0) == 0 && ContainerId(m) is { Length: > 0 } c) mouseIds.Add(c);
         var result = new Dictionary<string, Device>();
-        foreach (var item in items.Where(i => !i.mouse))
+        foreach (var item in items.Where(i => i.mouse == mice))
         {
             if (CM_Locate_DevNodeW(out var node, item.path, 0) != 0) continue;
             var container = ContainerId(node);
@@ -91,6 +91,15 @@ static class Keyboards
             }
             if (virtualDevice || transport.Length == 0) continue;
             bool namedKeyboard = Has(name, @"keyboard|kbd|키보드|tkl|keychron|wooting|ducky|leopold|huntsman|blackwidow|g915|g913|g pro x tkl");
+            if (mice)
+            {
+                if (namedKeyboard && !Has(name, "mouse|receiver|터치패드")) continue;
+                var type = transport == "ACPI" ? "내장" : transport;
+                var key = container.Length == 32 && !container.StartsWith("00000000") ? container : identity;
+                if (!result.TryGetValue(key, out var existing) || existing.keys < item.count)
+                    result[key] = new Device("", name.Length > 0 ? name : type + " 포인팅 장치", type, transport != "ACPI", item.count, usb, false);
+                continue;
+            }
             if (usb == "3554F58F" || Has(name, @"mouse|gaming mice|마우스|trackpad|touchpad|headset|controller|gamepad|vxe r1|virhid")) continue;
             bool shared = !namedKeyboard && mouseIds.Contains(container) && transport == "USB" && removable && !Has(name, "receiver|dongle|wireless|2.4g");
             bool builtIn = mobile && (transport == "ACPI" || transport == "USB" && (!removable || usb == "0C457D1C"));
@@ -99,7 +108,7 @@ static class Keyboards
             if (result.TryGetValue(id, out var old) && (old.transport == "USB" || transport == "ACPI")) continue;
             result[id] = new Device(id, labelText, transport, !builtIn, item.count, usb, shared);
         }
-        if (mobile && !result.ContainsKey("internal")) result["internal"] = new("internal", "내장 키보드", "ACPI", false, 0, "", false);
+        if (!mice && mobile && !result.ContainsKey("internal")) result["internal"] = new("internal", "내장 키보드", "ACPI", false, 0, "", false);
         return result.Values.OrderByDescending(d => d.external).ThenBy(d => d.id).ToArray();
     }
 }

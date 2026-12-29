@@ -33,9 +33,21 @@ class SeriesWindow : Form
         }
         finally { enumerating = false; }
     }
+    int meterSequence;
+    readonly PointerMeter meter = new();
+    readonly System.Windows.Forms.Timer meterTimer = new() { Interval = 120 };
+    void FlushMeter()
+    {
+        if (meter.Drain() is { } mouseRaw) Send(new { mouseRaw, meterSequence });
+    }
+    protected override void WndProc(ref Message msg)
+    {
+        if (msg.Msg == 0xFF && msg.WParam == 0) meter.Receive(msg.LParam);
+        base.WndProc(ref msg);
+    }
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
-        timer.Dispose(); scanTimer.Dispose(); base.OnFormClosed(e);
+        meterTimer.Dispose(); timer.Dispose(); scanTimer.Dispose(); base.OnFormClosed(e);
     }
     const string Origin = "https://series.local/index.html";
     readonly System.Windows.Forms.Timer timer = new() { Interval = 4 * 60 * 60 * 1000 };
@@ -52,6 +64,7 @@ class SeriesWindow : Form
         MinimumSize = new Size(Math.Min((int)(770 * scale), area.Width), Math.Min((int)(565 * scale), area.Height));
         MaximizedBounds = area; Controls.Add(web);
         scanTimer.Tick += async (_, _) => await RefreshKeyboards();
+        meterTimer.Tick += (_, _) => FlushMeter();
         Shown += Open;
     }
     async void Open(object? sender, EventArgs args)
@@ -104,6 +117,29 @@ class SeriesWindow : Form
                 case "locks": Send(new { locks = Keyboard.Locks() }); break;
                 case "picture":
                     var photo = await Photos.Lookup(laptop); Send(new { photo }); break;
+                case "pointer":
+                    Send(new { mouseSettings = PointerSettings.Snapshot() });
+                    Send(new { mice = await Task.Run(() => Keyboards.Scan(false, true)) });
+                    break;
+                case "mouseApply":
+                    try
+                    {
+                        PointerSettings.Apply(json.GetProperty("values").Deserialize<Dictionary<string, int>>()!, json.GetProperty("expected").Deserialize<Dictionary<string, int>>()!);
+                        Send(new { mouseSettings = PointerSettings.Snapshot(), mouseOk = true });
+                    }
+                    catch (InvalidOperationException)
+                    {
+                        Send(new { mouseSettings = PointerSettings.Snapshot() });
+                        throw;
+                    }
+                    break;
+                case "meter":
+                    bool active = json.GetProperty("active").GetBoolean();
+                    if (!active) FlushMeter();
+                    if (active) meterSequence = json.GetProperty("sequence").GetInt32();
+                    meter.Toggle(active ? Handle : 0);
+                    meterTimer.Enabled = active;
+                    break;
                 case "sync": Send(new { settings = Keyboard.Snapshot(), locks = Keyboard.Locks() }); break;
                 case "refresh": await RefreshKeyboards(true); break;
                 case "update": await UpdateState(); break;

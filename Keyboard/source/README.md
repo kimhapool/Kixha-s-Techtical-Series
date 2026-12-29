@@ -1,4 +1,4 @@
-# Kixha's Techtical Series · Keyboard 1.4.0
+# Kixha's Techtical Series · Keyboard 1.5.0
 
 ## 설치와 관리
 
@@ -44,6 +44,8 @@ GitHub의 배포 정보를 시작 시와 실행 중 4시간마다 확인합니�
 내장 사진이 없는 노트북에서 직접 지정한 사진이 없으면 모델명으로 Wikimedia Commons에 제품 사진을 요청합니다. 일련번호와 입력 내역은 보내지 않습니다. 모델명과 제목, 해상도, 파일 형식, 라이선스 조건이 맞지 않으면 직접 사진을 선택할 수 있습니다. 외장 그래픽은 Windows 어댑터 이름으로 판별하므로 일부 구형 또는 특수 모델에서 판별이 다를 수 있습니다.
 
 ## 빌드
+
+저장소 전체가 필요합니다. 같은 단계의 [Mouse](../../Mouse/source/) 소스가 공통 설치본에 포함됩니다.
 
 .NET 10 SDK와 PowerShell 7에서 `dotnet build Series.csproj -c Release`로 빌드합니다. WiX Toolset 4.0.6을 설치한 환경에서 `.\build.ps1 -Wix <wix.exe 경로>`로 dist에 MSI를 생성합니다. 소스의 Version을 올리면 같은 UpgradeCode로 새 버전이 만들어집니다. 배포용 -PublishFeed는 원래 배포자의 로컬 Windows CNG 키가 필요합니다. 개인 키는 저장소에 포함하지 않습니다. 별도 배포 시 업데이트 주소와 검증키를 교체하세요.
 

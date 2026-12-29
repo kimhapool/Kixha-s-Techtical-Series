@@ -149,6 +149,8 @@ function style() {
 }
 function nav(dest, tx = null) {
   const from = page;
+  if (PointerUI.tab(page)) PointerUI.leave();
+  const mouse = PointerUI.tab(dest);
   if (current) stopTest();
   if (from === "game") HanRiver.leave();
   current = null;
@@ -156,7 +158,7 @@ function nav(dest, tx = null) {
   if (dest === "manage" || dest === "tests") lastTab = dest;
   document.body.classList.toggle("home", page === "home");
   document.body.dataset.page = page;
-  let tab = page === "test" ? "tests" : page;
+  let tab = mouse || (page === "test" ? "tests" : page);
   const k = ["manage", "tests", "game"].includes(tab);
   $("header").innerHTML =
     '<div class="bar"><div class="lights">' +
@@ -175,18 +177,29 @@ function nav(dest, tx = null) {
     "</div>" +
     (page === "home"
       ? '<img class="logo" src="logo.svg"><b>Kixha’s Techtical Series</b>'
-      : ib("home", "데스크탑", "Grid3x3") + (k ? "<b>Keyboard</b>" : "")) +
+      : ib("home", "데스크탑", "Grid3x3") +
+        (mouse ? "<b>Mouse</b>" : k ? "<b>Keyboard</b>" : "")) +
     "</div>" +
     (k
       ? '<div class="tabs"><i class="tabFill"></i>' +
         btn(
-          "manage",
+          mouse ? "mManage" : "manage",
           "관리",
           "SlidersHorizontal",
           tab === "manage" ? "selected" : "",
         ) +
-        btn("tests", "테스트", "Activity", tab === "tests" ? "selected" : "") +
-        btn("game", "미니게임", "Gamepad2", tab === "game" ? "selected" : "") +
+        btn(
+          mouse ? "mTests" : "tests",
+          "테스트",
+          "Activity",
+          tab === "tests" ? "selected" : "",
+        ) +
+        btn(
+          mouse ? "mGame" : "game",
+          "미니게임",
+          "Gamepad2",
+          tab === "game" ? "selected" : "",
+        ) +
         "</div>"
       : "<span></span>") +
     '<div class="bar end">' +
@@ -194,8 +207,9 @@ function nav(dest, tx = null) {
     ib("history", "테스트 기록", "History") +
     ib("settings", "설정", "Settings") +
     "</div>";
-  $("main").innerHTML =
-    page === "home"
+  $("main").innerHTML = mouse
+    ? PointerUI.view(dest, tx)
+    : page === "home"
       ? home()
       : page === "game"
         ? HanRiver.view()
@@ -209,6 +223,7 @@ function nav(dest, tx = null) {
                 ? settings()
                 : historyView();
   $("main").scrollTop = 0;
+  if (mouse) PointerUI.enter(dest, tx);
   clock();
   if (page === "test") initTest(tx);
   if (page === "game") HanRiver.enter();
@@ -302,7 +317,11 @@ function home() {
           '<button class="launch ' +
           ["green", "violet", "blue", "coral"][i] +
           '" ' +
-          (i === 2 ? 'data-a="manage"' : 'disabled title="준비 중"') +
+          (i === 1
+            ? 'data-a="mManage"'
+            : i === 2
+              ? 'data-a="manage"'
+              : 'disabled title="준비 중"') +
           "><i>" +
           '<img alt="" src="' +
           ["monitor", "mouse", "keyboard", "audio"][i] +
@@ -649,6 +668,8 @@ function photo(k) {
 }
 
 function go(a) {
+  if (PointerUI.tab(a)) return page === a ? undefined : nav(a);
+  if (a.startsWith("m-")) return PointerUI.action(a.slice(2));
   if (a === "replay") {
     if (!motionOK()) return toast("동작 효과가 꺼져 있습니다.");
     intro();
@@ -666,7 +687,7 @@ function go(a) {
     return action?.();
   }
   if (["close", "min", "max", "update", "refresh"].includes(a)) {
-    if (a === "close" && Object.keys(changes()).length)
+    if (a === "close" && (Object.keys(changes()).length || PointerUI.dirty()))
       return modal(
         "저장하지 않은 변경 사항",
         "<p>변경 사항을 버리고 종료할까요?</p>",
@@ -680,7 +701,8 @@ function go(a) {
   if (["home", "manage", "tests", "game"].includes(a)) return nav(a);
   if (["settings", "history"].includes(a)) {
     if (!["settings", "history"].includes(page))
-      returnPage = page === "test" ? "tests" : page;
+      returnPage =
+        page === "mTest" ? "mTests" : page === "test" ? "tests" : page;
     return nav(a);
   }
   if (a === "back") return nav(page === "test" ? "tests" : returnPage);
@@ -774,7 +796,7 @@ function go(a) {
   if (a === "credits")
     return modal(
       "크레딧",
-      '<div class="credits"><img width="76" src="logo.svg"><h2>Kixha’s Techtical Series</h2><p>Keyboard · ' +
+      '<div class="credits"><img width="76" src="logo.svg"><h2>Kixha’s Techtical Series</h2><p>Keyboard · Mouse · ' +
         esc(version) +
         "</p><p>Pretendard · Lucide · Simple Icons</p><small>Powered By Kixha's R.Q.H</small>" +
         (pc?.source
@@ -795,6 +817,7 @@ function go(a) {
       "삭제",
       () => {
         records = [];
+        localStorage.removeItem("orbitBest");
         write("history", records);
         nav(page);
         toast("기록을 삭제했습니다.");
@@ -818,7 +841,7 @@ function go(a) {
         )
         .join("\r\n");
     const link = document.createElement("a");
-    link.download = "Keyboard.csv";
+    link.download = "Techtical Series.csv";
     link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 3000);
@@ -861,6 +884,7 @@ document.addEventListener("change", (e) => {
   style();
 });
 function receive(data) {
+  PointerUI.receive(data);
   if (data.version) version = data.version;
   if (data.photo && pc) {
     Object.assign(pc, data.photo);
@@ -911,6 +935,7 @@ native?.addEventListener("message", (e) => receive(e.data));
 matchMedia("(prefers-color-scheme: dark)").onchange = style;
 window.addEventListener("focus", () => {
   if (page === "manage") post("sync");
+  if (page === "mManage") post("pointer");
 });
 window.addEventListener("keyup", (e) => {
   if (

@@ -9,10 +9,10 @@ try {
  [IO.Directory]::CreateDirectory($out)|Out-Null
  dotnet publish Series.csproj -c Release "-p:PublishDir=obj/package-$version/"
  if($LASTEXITCODE){throw "Publish failed"}
- $files=Get-ChildItem -LiteralPath "$PSScriptRoot\ui" -File
+ $files=Get-ChildItem -LiteralPath "$stage\ui" -File
  $xmlFiles=foreach($f in $files){
    $id=$f.Name.Replace(".","_").Replace("-","_")
-   "<File Id=""ui_$id"" Source=""ui\$($f.Name)"" />"
+   "<File Id=""ui_$id"" Source=""obj\package-$version\ui\$($f.Name)"" />"
  }
  $wxs=@"
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
@@ -61,4 +61,3 @@ try {
    }finally{$signer.Dispose();$key.Dispose()}
  }
 } finally {Pop-Location}
-
