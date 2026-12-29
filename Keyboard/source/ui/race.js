@@ -140,7 +140,7 @@ const HanRiver = (() => {
     panel.innerHTML = `<div class="raceHead"><h1>한강 스프린트</h1><div class="course" role="group" aria-label="경주 거리">
       ${[300, 600, 1000].map((m) => '<button data-a="race-' + m + '" aria-pressed="' + (length === m) + '">' + (m === 1000 ? "1 km" : m + " m") + "</button>").join("")}
     </div>${Number.isFinite(pb) ? '<div class="personal">최고 기록　' + stamp(pb) + "</div>" : ""}</div>
-    <div class="raceStart"><div><kbd>F</kbd> <kbd>J</kbd> 번갈아 가속</div><div><kbd>←</kbd> <kbd>→</kbd> 방향</div><div><b class="goldGate">»</b> 게이트 부스트</div><button data-a="race-start">출발 ${svg("Play", 15)}</button></div>`;
+    <div class="raceStart"><div><kbd>F</kbd> <kbd>J</kbd> 번갈아 가속</div><div><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> 방향</div><div><b class="goldGate">»</b> 게이트 부스트</div><button data-a="race-start">출발 ${svg("Play", 15)}</button></div>`;
     soundIcon();
     scene?.reset();
   }
@@ -154,7 +154,7 @@ const HanRiver = (() => {
     panel.innerHTML = `<div class="raceTop"><div id="raceRank"></div><div class="raceProgress"><div><strong id="raceDistance"></strong><span id="raceTime"></span></div><div class="track"><i></i>${state.gates.map((g) => '<b style="left:' + (100 * g.d) / length + '%"></b>').join("")}</div></div></div>
     <div id="raceFlash"></div>
     <div class="raceSpeed"><strong id="velocity"></strong> km/h <span id="rate"></span></div>
-    <div class="raceControls"><div><kbd data-key="KeyF">F</kbd><kbd data-key="KeyJ">J</kbd> 가속</div><div><kbd data-key="ArrowLeft">←</kbd><kbd data-key="ArrowRight">→</kbd> 방향</div></div>`;
+    <div class="raceControls"><div><kbd data-key="KeyF">F</kbd><kbd data-key="KeyJ">J</kbd> 가속</div><div><kbd data-key="KeyA">A</kbd><kbd data-key="KeyD">D</kbd> / <kbd data-key="ArrowLeft">←</kbd><kbd data-key="ArrowRight">→</kbd> 방향</div></div>`;
     $(".raceTools button:last-child").blur();
     hud();
   }
@@ -261,7 +261,7 @@ const HanRiver = (() => {
     )
       return;
     if (k === "Space" && e.target.tagName === "BUTTON") return;
-    const steer = k === "ArrowLeft" || k === "ArrowRight";
+    const steer = ["ArrowLeft", "ArrowRight", "KeyA", "KeyD"].includes(k);
     if (!steer && !/^(Key[A-Z]|Digit[0-9]|Space)$/.test(k)) return;
     e.preventDefault();
     if (e.repeat || s.pressed.has(k)) return;
@@ -289,7 +289,8 @@ const HanRiver = (() => {
   }
   function step(s, dt) {
     const direction =
-      Number(s.pressed.has("ArrowRight")) - Number(s.pressed.has("ArrowLeft"));
+      Number(s.pressed.has("ArrowRight") || s.pressed.has("KeyD")) -
+      Number(s.pressed.has("ArrowLeft") || s.pressed.has("KeyA"));
     const prev = s.z;
     s.waterTime += dt;
     Hull.advance(s, dt, s.waterTime, direction, motionOK() ? 1 : 0);
@@ -373,7 +374,7 @@ const HanRiver = (() => {
           hud();
           if (audio && sound) {
             audio.gain.gain.setTargetAtTime(
-              0.004 + s.velocity * 0.0026,
+              Math.min(0.12, 0.004 + s.velocity * 0.0026),
               audio.ac.currentTime,
               0.1,
             );

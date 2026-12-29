@@ -72,6 +72,7 @@ const extras = {
 };
 Object.assign(alias, extras);
 function board() {
+  const shortcut = page === "manage";
   const id = layoutId(),
     compact = ["tkl", "tkliso"].includes(id),
     mac = id === "mac",
@@ -195,8 +196,7 @@ function board() {
         html +=
           '<span data-code="' +
           code +
-          '" title="' +
-          code +
+          (shortcut ? "" : '" title="' + code) +
           '" class="key ' +
           tone +
           (["Power", "Fn"].includes(code) ? " system-key" : "") +
@@ -217,7 +217,10 @@ function board() {
     }
   });
   return (
-    '<div class="boardbox"><div class="board ' +
+    '<div class="boardbox">' +
+    (shortcut
+      ? '<button type="button" data-a="test-all" aria-label="전체 키 입력 테스트 열기" title="전체 키 입력 테스트 열기" class="board '
+      : '<div class="board ') +
     (compact ? "compact" : "") +
     '" data-layout="' +
     id +
@@ -229,7 +232,7 @@ function board() {
     (cols >= 90 ? 3.51 : cols >= 74 ? 3.12 : lines.length === 5 ? 3.02 : 2.8) +
     '">' +
     html +
-    "</div></div>"
+    (shortcut ? "</button></div>" : "</div></div>")
   );
 }
 function keyLabel(id) {

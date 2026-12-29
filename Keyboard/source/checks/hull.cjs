@@ -40,8 +40,15 @@ function race(rate, direction = 0) {
     return n >= 600 && n < 678 ? direction : 0;
   }, 1);
 }
-const speeds = [2,6,10].map(rate => race(rate).z / 12);
-assert(speeds[0] < speeds[1] && speeds[1] < speeds[2]);
+const rates = [2, 6, 10, 12, 15, 20, 24, 30, 40, 60, 90, 120];
+const speeds = rates.map(rate => race(rate).z / 12);
+for (let i = 1; i < rates.length; ++i) assert(speeds[i] > speeds[i-1], rates[i]);
+const burst = boat();
+Hull.tap(burst, -1, 1);
+Hull.tap(burst, -1, 1);
+const queued = burst.oars[0].queued;
+Hull.tap(burst, -1, 1);
+assert(burst.oars[0].queued > queued * 2);
 assert(race(10,-1).x < -1 && race(10,1).x > 1);
 const a = boat(), b = boat();
 a.dx = 2;

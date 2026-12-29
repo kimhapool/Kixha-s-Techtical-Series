@@ -1059,7 +1059,8 @@ class RiverScene {
     }
     for (const dir of [-1, 1]) {
       slab(
-        !i && s.pressed.has(dir < 0 ? "ArrowLeft" : "ArrowRight")
+        !i && (s.pressed.has(dir < 0 ? "ArrowLeft" : "ArrowRight") ||
+          s.pressed.has(dir < 0 ? "KeyA" : "KeyD"))
           ? "#ffde5c"
           : "#627990",
         dir * 0.59,

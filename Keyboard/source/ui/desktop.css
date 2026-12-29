@@ -305,6 +305,7 @@ section.glass {
   font-size: 14px;
 }
 button:not(
+  .board,
   .circle,
   .launch,
   .selected,
@@ -324,6 +325,7 @@ select {
   gap: 6px;
 }
 button:not(
+  .board,
   .circle,
   .primary,
   .launch,
@@ -354,6 +356,7 @@ button.primary {
   box-shadow: 0 1px 2px var(--shadow);
 }
 button:not(
+    .board,
     .launch,
     .lights button,
     .locks button,
@@ -971,4 +974,27 @@ dialog::backdrop {
   .library .features:has([hidden]) .instrument {
     top: 22%;
   }
+}
+
+/* The management keyboard is one control, including the gaps between keys. */
+button.board {
+  width: 100%;
+  gap: 0;
+  align-items: stretch;
+  border: 0;
+  white-space: normal;
+  font-weight: inherit;
+}
+button.board:focus-visible {
+  outline: 3px solid #328af6;
+  outline-offset: 5px;
+}
+button.board:active:enabled {
+  transform: none;
+}
+button.board .key:hover i {
+  box-shadow: inset 0 0 0 0.14cqw #409bff;
+}
+button.board:active .key:hover i {
+  translate: 0 0.12cqw;
 }

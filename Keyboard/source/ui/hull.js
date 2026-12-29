@@ -19,6 +19,7 @@ const Hull = (() => {
       heave: 0,
       rise: 0,
       velocity: 0,
+      cadence: 0,
       dx: 0,
       vz: 0,
       oars: [-1, 1].map((side) => ({
@@ -35,10 +36,14 @@ const Hull = (() => {
   }
   function tap(b, side, energy) {
     const o = b.oars[side === -1 ? 0 : 1];
+    // Exponentially weighted strokes per second. Every discrete tap contributes,
+    // even when several arrive during the same animation or simulation tick.
+    b.cadence += 2;
+    const drive = energy * (420 + 78 * b.cadence);
     if (o.t >= 1) {
       o.t = 0;
-      o.effort = energy;
-    } else o.queued = Math.min(1.25, o.queued + energy);
+      o.effort = drive;
+    } else o.queued += drive;
   }
   function water(x, z, t) {
     return (
@@ -48,10 +53,14 @@ const Hull = (() => {
     );
   }
   function advance(b, dt, time, steer, waveStrength = 1) {
+    b.cadence *= Math.exp(-2 * dt);
     const cy = Math.cos(b.yaw),
       sy = Math.sin(b.yaw);
     const u = b.vz * cy + b.dx * sy,
       v = b.dx * cy - b.vz * sy;
+    // As the hull planes, the skeg resists yaw and the centre of pressure
+    // shifts toward the keel. This stabilises attitude without braking surge.
+    const trim = 1 / (1 + u * u / 196);
     let fy = -mass * g,
       rollM = 0,
       pitchM = 0,
@@ -105,17 +114,13 @@ const Hull = (() => {
       );
       o.wet = pull && immersed > 0;
       if (o.wet) {
-        const slip = Math.max(
-          0,
-          ((Math.PI * 0.8) / (0.65 * 0.194)) * Math.sin(arc) - u,
-        );
-        const push =
-          Math.min(1240, 0.5 * rho * 1.15 * 0.061 * slip * slip) *
-          immersed *
-          o.effort;
+        // The motor supplies a cadence-dependent load relative to the water.
+        // Blade pressure follows the squared sweep profile. Only hull drag
+        // balances sustained paddle thrust, with no limiter on speed or load.
+        const push = o.effort * Math.sin(arc) ** 2 * immersed;
         thrust += push;
-        torque -= o.side * push * 0.22;
-        rollM -= o.side * push * 0.1;
+        torque -= o.side * push * 0.22 * trim;
+        rollM -= o.side * push * 0.1 * trim;
       }
       o.t = Math.min(1, p + dt / 0.194);
       if (o.t >= 1 && o.queued) {
@@ -128,14 +133,17 @@ const Hull = (() => {
       thrust += 1190 * Math.min(1, b.boost * 3);
       b.boost = Math.max(0, b.boost - dt);
     }
-    const surge = thrust - 9 * u - 4.15 * u * Math.abs(u),
-      sway = -v * (235 + 45 * Math.abs(u) + 38 * Math.abs(v));
+    // Implicit resistance keeps drag dissipative even at a very high cadence.
+    const forwardDrag = 9 + 4.15 * Math.abs(u),
+      lateralDrag = 235 + 45 * Math.abs(u) + 38 * Math.abs(v),
+      surge = (thrust - forwardDrag * u) / (1 + dt * forwardDrag / mass),
+      sway = -v * lateralDrag / (1 + dt * lateralDrag / mass);
     const rudder = steer * clamp(u / 4, 0, 1) * 0.48;
     torque += (rudder - b.yaw) * 3130 - 1030 * b.turn;
     b.turn += (torque / 119) * dt;
     b.yaw += b.turn * dt;
-    rollM += sway * 0.19;
-    pitchM += thrust * 0.063 - 1.3 * u * u;
+    rollM += sway * 0.19 * trim;
+    pitchM += (thrust * 0.063 - 1.3 * u * u) * trim;
     b.bank += ((rollM - 120 * b.bank) / 49) * dt;
     b.roll += b.bank * dt;
     b.nod += ((pitchM - 163 * b.nod) / 114) * dt;
@@ -147,7 +155,7 @@ const Hull = (() => {
     b.x += dt * b.dx;
     if (b.x < b.center - b.range || b.x > b.center + b.range) {
       b.x = clamp(b.x, b.center - b.range, b.center + b.range);
-      b.bank += 0.1 * b.dx;
+      b.bank += 0.1 * b.dx * trim;
       b.dx *= -0.16;
       b.turn *= -0.32;
     }
