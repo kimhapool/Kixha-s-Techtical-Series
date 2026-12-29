@@ -33,6 +33,7 @@ const Orbit = (() => {
     frames,
     since,
     recovered,
+    world,
     art,
     quiet,
     volume,
@@ -156,7 +157,17 @@ const Orbit = (() => {
   }
   function enter() {
     cv = $(".orbit canvas");
-    g = cv.getContext("2d", { alpha: false });
+    cv.classList.add("orbitLens");
+    g = cv.getContext("2d");
+    const panel = cv.parentElement;
+    function fallback() {
+      world?.dispose();
+      world = null;
+      panel.dataset.renderer = "canvas";
+      art = OrbitArt.make(w, h, Math.min(quality, 2400 / w, 1800 / h));
+    }
+    world = OrbitWorld.create(cv, fallback);
+    panel.dataset.renderer = world ? "webgl2" : "canvas";
     quiet = !motionOK();
     quality = 1.5;
     frames = 0;
@@ -176,7 +187,8 @@ const Orbit = (() => {
       cv.width = Math.round(w * scale);
       cv.height = Math.round(h * scale);
       g.setTransform(scale, 0, 0, scale, 0, 0);
-      art = OrbitArt.make(w, h, scale);
+      if (world) world.resize(w, h, scale);
+      else art = OrbitArt.make(w, h, scale);
     }
     resize();
     reset();
@@ -263,6 +275,8 @@ const Orbit = (() => {
     observer?.disconnect();
     cancelAnimationFrame(frame);
     ac?.close().catch(() => {});
+    world?.dispose();
+    world = null;
     ac = master = low = art = cv = g = null;
     rocks = shots = bits = [];
     mode = "left";
@@ -270,6 +284,7 @@ const Orbit = (() => {
   function point(r) {
     const u = Math.min(1, (t - r.start) / r.span),
       z = 1 / (1 - 0.68 * u);
+    if (world) return world.project(r, u);
     const scale = m / 710;
     return {
       x: w * (r.x + 0.045 * Math.sin(2 * u + r.seed)),
@@ -290,7 +305,7 @@ const Orbit = (() => {
     });
     next = t + 1.18 - (0.68 * t) / limit + Math.random() * 0.22;
   }
-  function blast(x, y, r, damage) {
+  function blast(x, y, r, damage, depth) {
     const total = quiet ? 5 : quality === 1 ? 20 : 45;
     for (let i = 0; i < total; i++) {
       const a = Math.random() * pi * 2,
@@ -298,6 +313,7 @@ const Orbit = (() => {
       bits.push({
         x,
         y,
+        depth,
         vx: v * Math.cos(a),
         vy: v * Math.sin(a),
         life: 0.16 + Math.random() * 0.37,
@@ -337,7 +353,7 @@ const Orbit = (() => {
       found = true;
       peak = Math.max(peak, ++combo);
       score += 100 + Math.min(20, combo - 1) * 10 + Math.round(50 * (1 - p.u));
-      blast(p.x, p.y, p.r, false);
+      blast(p.x, p.y, p.r, false, -p.wz);
       if (!alt) {
         shotsHit++;
         break;
@@ -361,7 +377,7 @@ const Orbit = (() => {
         health = Math.max(0, health - 1);
         combo = 0;
         rocks.splice(i, 1);
-        blast(p.x, p.y, p.r, true);
+        blast(p.x, p.y, p.r, true, -p.wz);
       }
     }
     for (const p of bits) {
@@ -399,14 +415,36 @@ const Orbit = (() => {
     const live = mode === "play";
     if (live && shake > 0.1)
       g.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
-    art.sky(g, quiet ? 0 : phase, quiet, quality);
-    for (const r of rocks.slice().reverse()) {
-      const p = point(r);
-      art.rock(g, p.x, p.y, p.r, r.seed, quiet ? 0 : phase, p.u, true);
-    }
-    if (!live && mode === "ready") {
-      art.rock(g, w * 0.84, h * 0.28, m * 0.105, 4.2, phase, 0, false);
-      art.rock(g, w * 0.56, h * 0.62, m * 0.042, 2.1, phase, 0, false);
+    if (world) {
+      g.clearRect(-12, -12, w + 24, h + 24);
+      world.render(
+        {
+          mode,
+          phase,
+          ship,
+          aim,
+          rocks,
+          point,
+          quiet,
+          quality,
+          dt: last,
+          t,
+          shots,
+          pulse,
+          bits,
+        },
+        g,
+      );
+    } else {
+      art.sky(g, quiet ? 0 : phase, quiet, quality);
+      for (const r of rocks.slice().reverse()) {
+        const p = point(r);
+        art.rock(g, p.x, p.y, p.r, r.seed, quiet ? 0 : phase, p.u, true);
+      }
+      if (!live && mode === "ready") {
+        art.rock(g, w * 0.84, h * 0.28, m * 0.105, 4.2, phase, 0, false);
+        art.rock(g, w * 0.56, h * 0.62, m * 0.042, 2.1, phase, 0, false);
+      }
     }
     for (const b of bits) {
       g.globalAlpha = 1 - b.age / b.life;
@@ -418,7 +456,7 @@ const Orbit = (() => {
       g.stroke();
     }
     g.globalAlpha = 1;
-    if (pulse && t - pulse.start < 0.46) {
+    if (!world && pulse && t - pulse.start < 0.46) {
       const u = (t - pulse.start) / 0.46;
       g.strokeStyle = "rgba(139,236,255," + (1 - u) + ")";
       g.lineWidth = 7 * (1 - u);
@@ -426,17 +464,18 @@ const Orbit = (() => {
       g.arc(pulse.x, pulse.y, m * 0.255 * Math.sqrt(u), 0, pi * 2);
       g.stroke();
     }
-    for (const b of shots) {
-      const f = 1 - (t - b.start) / 0.14;
-      g.strokeStyle = "rgba(145,243,255," + f + ")";
-      g.lineWidth = 3.5 * f;
-      for (const k of [-1, 1]) {
-        g.beginPath();
-        g.moveTo(w * b.s + k * m * 0.051, h * 0.88);
-        g.lineTo(b.x, b.y);
-        g.stroke();
+    if (!world)
+      for (const b of shots) {
+        const f = 1 - (t - b.start) / 0.14;
+        g.strokeStyle = "rgba(145,243,255," + f + ")";
+        g.lineWidth = 3.5 * f;
+        for (const k of [-1, 1]) {
+          g.beginPath();
+          g.moveTo(w * b.s + k * m * 0.051, h * 0.88);
+          g.lineTo(b.x, b.y);
+          g.stroke();
+        }
       }
-    }
     if (live && t > 10) {
       const warning = rocks.some((r) => point(r).u > 0.82);
       if (warning) {
@@ -448,15 +487,16 @@ const Orbit = (() => {
       }
     }
     const intro = mode === "ready";
-    art.craft(
-      g,
-      intro ? w * (w < h ? 0.56 : 0.72) : w * ship.x,
-      intro ? h * (w < h ? 0.45 : 0.72) : h * 0.897 + ship.heat * 4,
-      intro ? m * 0.36 : m * 0.18,
-      intro ? -0.38 : quiet ? 0 : ship.v * 0.24,
-      quiet ? 0 : phase,
-      quiet ? 0 : ship.heat,
-    );
+    if (!world)
+      art.craft(
+        g,
+        intro ? w * (w < h ? 0.56 : 0.72) : w * ship.x,
+        intro ? h * (w < h ? 0.45 : 0.72) : h * 0.897 + ship.heat * 4,
+        intro ? m * 0.36 : m * 0.18,
+        intro ? -0.38 : quiet ? 0 : ship.v * 0.24,
+        quiet ? 0 : phase,
+        quiet ? 0 : ship.heat,
+      );
     if (live) {
       const { x, y } = aim;
       g.strokeStyle = "#b1eeff";

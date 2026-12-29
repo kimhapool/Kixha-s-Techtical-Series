@@ -1,8 +1,8 @@
 # Kixha's Techtical Series · Mouse
 
-Open **Mouse** on the desktop in version 1.5.0. The same Windows x64 installation includes Keyboard.
+Open **Mouse** on the desktop in version 1.5.1. The same Windows x64 installation includes Keyboard.
 
-- [Download the Windows MSI](https://github.com/kimhapool/Kixha-s-Techtical-Series/raw/refs/heads/main/Keyboard/Kixha-Techtical-Series-1.5.0.msi) for Windows 10/11 with WebView2 Runtime.
+- [Download the Windows MSI](https://github.com/kimhapool/Kixha-s-Techtical-Series/raw/refs/heads/main/Keyboard/Kixha-Techtical-Series-1.5.1.msi) for Windows 10/11 with WebView2 Runtime.
 - [Source and Korean guide](./source/) cover the settings, test conditions and build. The [shared host](../Keyboard/source/) loads both modules.
 - [Update manifest](../Keyboard/update.json) includes the ECDSA signature and MSI digest for the app updater. The MSI has no Authenticode publisher signature.
 
@@ -20,7 +20,7 @@ Check buttons, click intervals, wheel events, paths and targeting. The rate esti
 
 ## 미니게임
 
-Defend the station in **오비탈 브레이크**. Aim with the pointer, use the primary button to fire and the secondary button for a shockwave. Survive three 12-second sectors. Press Esc to pause.
+The Three.js renderer uses a perspective camera, real-time lights and shadows, moving debris and dual weapon mounts. Without WebGL 2 the Canvas version remains playable. Defend the station in **오비탈 브레이크**. Aim with the pointer, use the primary button to fire and the secondary button for a shockwave. Survive three 12-second sectors. Press Esc to pause.
 
 ![Orbital Break](./source/docs/orbit-ready.jpg)
 

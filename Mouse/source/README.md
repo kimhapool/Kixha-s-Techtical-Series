@@ -1,4 +1,4 @@
-# Kixha's Techtical Series · Mouse 1.5.0
+# Kixha's Techtical Series · Mouse 1.5.1
 
 ## 관리
 
@@ -25,7 +25,7 @@
 
 36초 동안 방어막 다섯 칸을 지킵니다. 왼쪽 버튼으로 조준점을 쏘고 오른쪽 버튼으로 주변에 충격파를 냅니다. 충격파는 사용하고 6초 뒤 충전됩니다. 소행성을 일찍 격파하고 연속으로 맞히면 점수가 늘며 마지막 방어막 한 칸마다 200점을 더합니다. Esc와 창 전환으로 일시 정지합니다. 시작·일시 정지 화면에서 음량을 조절합니다. 동작 효과를 끄면 화면 충격과 배경 이동을 줄입니다.
 
-별, 고리 행성, 소행성의 표면, 정거장과 기체는 로컬 절차적 그래픽입니다. Canvas 2D로 깊이와 조명을 근사합니다. 효과음은 Web Audio로 합성합니다. NASA의 [카시니 관측](https://science.nasa.gov/photojournal/me-and-my-shadow/)과 [베누 근접 관측](https://science.nasa.gov/image-article/apod-2019-may-24-boulders-on-bennu/)을 참고했습니다. 원본 사진을 배포 파일에 포함하지 않았습니다.
+별, 고리 행성, 소행성의 표면, 정거장과 기체는 로컬 절차적 그래픽입니다. Three.js의 원근 카메라로 실제 3D 메시, 기체 그림자, 돌 표면 요철, 파편과 충격파를 렌더링합니다. 카메라 투영과 조준 좌표를 공유합니다. WebGL 2를 쓸 수 없으면 기존 Canvas 2D 화면을 사용합니다. 효과음은 Web Audio로 합성합니다. NASA의 [카시니 관측](https://science.nasa.gov/photojournal/me-and-my-shadow/)과 [베누 근접 관측](https://science.nasa.gov/image-article/apod-2019-may-24-boulders-on-bennu/)을 참고했습니다. 원본 사진을 배포 파일에 포함하지 않았습니다.
 
 ## 빌드
 

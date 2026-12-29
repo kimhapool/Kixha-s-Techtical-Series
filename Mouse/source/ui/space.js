@@ -518,5 +518,5 @@ const OrbitArt = (() => {
       craft,
     };
   }
-  return { make };
+  return { make, random, noise, fbm, stars };
 })();

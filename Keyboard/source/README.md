@@ -1,4 +1,4 @@
-# Kixha's Techtical Series · Keyboard 1.5.0
+# Kixha's Techtical Series · Keyboard 1.5.1
 
 ## 설치와 관리
 

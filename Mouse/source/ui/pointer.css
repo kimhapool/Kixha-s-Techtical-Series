@@ -384,3 +384,12 @@ body[data-page="mGame"] main {
     border-radius: 14px;
   }
 }
+.orbit .orbitWorld {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.orbit .orbitLens {
+  position: relative;
+  z-index: 0;
+}
