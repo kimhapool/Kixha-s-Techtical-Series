@@ -17,6 +17,7 @@ class SeriesWindow : Form
     }
     readonly WebView2 web = new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.FromArgb(202, 227, 255) };
     string laptop = "";
+    readonly DisplayControl displays=new();
     bool enumerating;
     Keyboards.Device[] mice = [];
     DateTime micRequest;
@@ -49,7 +50,7 @@ class SeriesWindow : Form
     }
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
-        meterTimer.Dispose(); timer.Dispose(); scanTimer.Dispose(); base.OnFormClosed(e);
+        displays.Dispose(); meterTimer.Dispose(); timer.Dispose(); scanTimer.Dispose(); base.OnFormClosed(e);
     }
     const string Origin = "https://series.local/index.html";
     readonly System.Windows.Forms.Timer timer = new() { Interval = 4 * 60 * 60 * 1000 };
@@ -67,6 +68,7 @@ class SeriesWindow : Form
         MaximizedBounds = area; Controls.Add(web);
         scanTimer.Tick += async (_, _) => await RefreshKeyboards();
         meterTimer.Tick += (_, _) => FlushMeter();
+        displays.Expired=()=>{try{BeginInvoke(()=>Send(new{reverted=true}));}catch(InvalidOperationException){}};
         Shown += Open;
     }
     async void Open(object? sender, EventArgs args)
@@ -90,6 +92,23 @@ class SeriesWindow : Form
                 e.SavesInProfile=false;
                 e.State=ok ? CoreWebView2PermissionState.Allow : CoreWebView2PermissionState.Deny;
                 micRequest=DateTime.MinValue;
+            };
+            Rectangle savedBounds=default;
+            FormWindowState savedState=FormWindowState.Normal;
+            core.ContainsFullScreenElementChanged += (_,_) => {
+                if(core.ContainsFullScreenElement){
+                    savedState=WindowState;
+                    savedBounds=savedState==FormWindowState.Normal?Bounds:RestoreBounds;
+                    var screen=Screen.FromControl(this);
+                    WindowState=FormWindowState.Normal;
+                    Bounds=screen.Bounds;
+                    Send(new {surface=new {width=screen.Bounds.Width,height=screen.Bounds.Height}});
+                } else if(!savedBounds.IsEmpty) {
+                    Bounds=savedBounds;
+                    WindowState=savedState;
+                    savedBounds=default;
+                    Send(new {surface=new {width=0,height=0}});
+                }
             };
             core.WebMessageReceived += Dispatch;
             core.Navigate(Origin);
@@ -123,8 +142,20 @@ class SeriesWindow : Form
                     Send(new { pc }); scanTimer.Start();
                     goto case "sync";
                 case "locks": Send(new { locks = Keyboard.Locks() }); break;
-                case "picture":
-                    var photo = await Photos.Lookup(laptop); Send(new { photo }); break;
+                case "graphics":
+                    var graphics=await Task.Run(DisplayControl.Scan);
+                    Send(new {graphics}); break;
+                case "graphicsPanel": DisplayControl.Open(json.GetProperty("panel").GetString());break;
+                case "brightness": DisplayControl.Brightness(json); goto case "graphics";
+                case "preview": displays.Preview(json);Send(new {preview=true});break;
+                case "retain": displays.Commit();Send(new {retained=true});break;
+                case "rollback": displays.Rollback();Send(new {reverted=true});break;
+                case "product":
+                    var type=json.GetProperty("kind").GetString()??"";
+                    var product=json.GetProperty("model").GetString()??"";
+                    var tag=json.GetProperty("tag").GetInt32();
+                    var asset=await ProductPhotos.Get(type,product);
+                    Send(new {asset,tag});break;
                 case "pointer":
                     Send(new { mouseSettings = PointerSettings.Snapshot() });
                     goto case "mice";
@@ -135,7 +166,7 @@ class SeriesWindow : Form
                     string model=json.GetProperty("model").GetString()??"";
                     if(!mice.Any(m=>m.name==model))break;
                     bool white=json.GetProperty("white").GetBoolean();
-                    var picture=await MousePictures.Get(model,white);
+                    object? picture=MousePictures.R1(model)?await MousePictures.Get(model,white):await ProductPhotos.Get("mouse",model);
                     Send(new {mousePhoto=new {model,white,picture}}); break;
                 case "audio":
                     Send(new {audio=SoundControl.Snapshot()});break;

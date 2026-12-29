@@ -61,7 +61,7 @@ const Sound = (() => {
       .join(" · ");
     return (
       '<section class="glass soundCard"><div class="between"><h3>' +
-      svg(icon, 19) +
+      (i ? Products.audio(d.name, i) : svg(icon, 19)) +
       title +
       "</h3>" +
       ib("a-detail" + i, title + " 정보", "Info") +
@@ -159,7 +159,7 @@ const Sound = (() => {
   function body() {
     return devices
       ? '<div class="soundDeck"><aside>' +
-          studio() +
+          (get(0) ? Products.audio(get(0).name, 0) : studio()) +
           "<b>" +
           esc(get(0)?.name || "출력 장치 없음") +
           "</b><span>" +
@@ -193,6 +193,7 @@ const Sound = (() => {
     const scroll = $("main").scrollTop,
       focus = document.activeElement?.dataset.fader;
     $("#soundBody").innerHTML = body();
+    Products.attach();
     if (focus)
       $('[data-fader="' + focus + '"]')?.focus({ preventScroll: true });
     $("main").scrollTop = scroll;

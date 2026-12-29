@@ -20,6 +20,7 @@ static class Keyboards
     [DllImport("cfgmgr32.dll")] static extern int CM_Get_Parent(out uint parent, uint child, uint flags);
     [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)] static extern int CM_Get_Device_IDW(uint node, StringBuilder text, int length, uint flags);
     [DllImport("cfgmgr32.dll")] static extern int CM_Get_DevNode_PropertyW(uint node, in Prop key, out int type, [Out] byte[] buffer, ref int size, uint flags);
+    static readonly Prop Friendly = new(new("A45C254E-DF1C-4EFD-8020-67D146A850E0"), 14);
     static readonly Prop BusName = new(new("540B947E-8B40-45BC-A8A2-6A0B894CBDA2"), 4);
     static readonly Prop Removal = new(new("A45C254E-DF1C-4EFD-8020-67D146A850E0"), 33);
     static readonly Prop Container = new(new("8C7ED206-3F8A-4827-B3AB-AE9E1FAEFC6C"), 2);
@@ -74,7 +75,8 @@ static class Keyboards
                 if (Has(path, @"^(LGHUBDEVICE|VIRTUAL|SWD|VMBUS|RDP|BUTTONCONVERTER|ROOT)\\|^HID\\CONVERTEDDEVICE")) { virtualDevice = true; break; }
                 if (Has(path, @"^(PCI|ACPI_HAL)\\|^USB\\(ROOT|HUB)")) break;
                 var label = Encoding.Unicode.GetString(Property(node, BusName)).Trim('\0', ' ');
-                if (label.Length > 0 && name.Length == 0) name = label;
+                if(label.Length==0&&Has(path,@"^(BTH|BLUETOOTH)"))label=Encoding.Unicode.GetString(Property(node,Friendly)).Trim('\0',' ');
+                if (label.Length>0&&(name.Length==0||Has(name,@"^(HID|USB|Bluetooth|Wireless) (Keyboard|Mouse|Input Device)$")))name=label;
                 var policy = Property(node, Removal);
                 if (policy.Length == 4 && BitConverter.ToUInt32(policy) is 2 or 3) removable = true;
                 var ids = Regex.Match(path, @"VID_(?:000[12])?([0-9A-F]{4}).*?PID_([0-9A-F]{4})");

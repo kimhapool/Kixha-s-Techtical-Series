@@ -105,6 +105,8 @@ static class Hardware
         var cpu = Regex.Replace(One("Win32_Processor", "Name"), @"\((R|TM)\)|\s+with Radeon.*|\s+CPU @.*| \d+-Core Processor", "", RegexOptions.IgnoreCase);
         var video = Query("Win32_VideoController", "Name");
         var gpu = video.FirstOrDefault(s => Regex.IsMatch(s, @"NVIDIA|GeForce|Quadro|Radeon.*(RX\s*\d{3,4}\b|PRO\s+W\d|Vega\s+(56|64)|HD\s+[56789]\d{3}\b)|Arc.*\b[AB]\d{3}", RegexOptions.IgnoreCase)) ?? "";
-        return new { mobile, model = string.IsNullOrWhiteSpace(model) ? (mobile ? "Laptop" : "Desktop") : model, maker, cpu, gpu, video, devices = Keyboards.Scan(mobile) };
+        var sku=One("Win32_ComputerSystem","SystemSKUNumber").Split('#')[0];
+        if(!Regex.IsMatch(sku,@"^[a-zA-Z0-9-]{4,18}$")||!sku.Any(char.IsDigit))sku="";
+        return new { mobile, sku, model = string.IsNullOrWhiteSpace(model) ? (mobile ? "Laptop" : "Desktop") : model, maker, cpu, gpu, video, devices = Keyboards.Scan(mobile) };
     }
 }

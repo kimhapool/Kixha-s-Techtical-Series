@@ -16,7 +16,9 @@ static class Photos
             foreach (var entry in doc.RootElement.GetProperty("query").GetProperty("pages").EnumerateObject())
             {
                 var title = entry.Value.GetProperty("title").GetString()!;
-                if (!title.Contains(model, StringComparison.OrdinalIgnoreCase) || Regex.IsMatch(title, "bottom|disassembl|repair|keyboard|motherboard|internals|hinge|charger|adapter|manual|battery", RegexOptions.IgnoreCase)) continue;
+                var label=Regex.Replace(title,@"^File:|\.(jpe?g|png)$","",RegexOptions.IgnoreCase);
+                label=Regex.Replace(label,@"( (?:front|top|view|mouse|headphones|keyboard|laptop|monitor|cpu|gpu|[0-9]{1,2}))+$","",RegexOptions.IgnoreCase);
+                if (!label.Equals(model,StringComparison.OrdinalIgnoreCase) || Regex.IsMatch(title, "bottom|disassembl|repair|motherboard|internals|hinge|charger|adapter|manual|battery", RegexOptions.IgnoreCase)) continue;
                 if(mouse && (!Regex.IsMatch(title,@"(?<![\p{L}\d])"+Regex.Escape(model)+@"(?![\p{L}\d+])",RegexOptions.IgnoreCase) || Regex.IsMatch(title,"receiver|switch|dongle|teardown|pcb|box|package",RegexOptions.IgnoreCase))) continue;
                 var item = entry.Value.GetProperty("imageinfo")[0];
                 if (item.GetProperty("width").GetInt32() < 950 || item.GetProperty("width").GetInt32() > 6000 || item.GetProperty("height").GetInt32() > 5000 || item.GetProperty("size").GetInt32() > 5_000_000) continue;

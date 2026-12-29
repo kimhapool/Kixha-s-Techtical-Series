@@ -133,6 +133,7 @@ function devices() {
   );
 }
 function redrawKeys() {
+  if (page === "manage") Products.keyboard();
   const title = $("#boardTitle");
   if (title)
     title.title = title.textContent = activeDevice()?.name || "내 키보드";

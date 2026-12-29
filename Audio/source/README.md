@@ -1,4 +1,4 @@
-# Kixha's Techtical Series · Audio 1.6.1
+# Kixha's Techtical Series · Audio 1.7.0
 
 Windows 10/11 x64와 WebView2 Runtime을 사용합니다. 설치 후 데스크탑의 Audio를 선택하세요.
 
@@ -28,3 +28,5 @@ Windows 10/11 x64와 WebView2 Runtime을 사용합니다. 설치 후 데스크�
 ## 빌드
 
 전체 저장소의 [Keyboard/source](../../Keyboard/source/)에서 .NET 10 SDK로 `dotnet build Series.csproj -c Release`를 실행합니다. WiX 빌드 방법은 공통 빌드 안내에 있습니다. Audio는 같은 단계에 있는 Mouse 및 Keyboard와 함께 설치됩니다. Windows Core Audio 연동에는 [NAudio](https://github.com/naudio/NAudio)의 Wasapi와 Core를 사용합니다. [MIT 라이선스](./ui/naudio.txt)를 포함합니다.
+
+출력 장치와 입력 장치의 사진을 눌러 모델을 보정하거나 사진을 선택합니다. 내장 장치는 본체 사진으로 표시합니다. [공통 제품 조회](../../Graphics/source/#제품-사진)에서 범위를 확인하세요.

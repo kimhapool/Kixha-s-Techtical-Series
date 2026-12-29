@@ -26,6 +26,7 @@ function write(k, v) {
 }
 const pref = {
   theme: "light",
+  productLookup: true,
 
   hangul: true,
   motion: true,
@@ -149,6 +150,8 @@ function style() {
 }
 function nav(dest, tx = null) {
   const from = page;
+  if (Graphics.tab(page)) Graphics.leave();
+  const graph = Graphics.tab(dest);
   if (PointerUI.tab(page)) PointerUI.leave();
   if (Sound.tab(page)) Sound.leave();
   const audio = Sound.tab(dest);
@@ -160,7 +163,7 @@ function nav(dest, tx = null) {
   if (dest === "manage" || dest === "tests") lastTab = dest;
   document.body.classList.toggle("home", page === "home");
   document.body.dataset.page = page;
-  let tab = audio || mouse || (page === "test" ? "tests" : page);
+  let tab = graph || audio || mouse || (page === "test" ? "tests" : page);
   const k = ["manage", "tests", "game"].includes(tab);
   $("header").innerHTML =
     '<div class="bar"><div class="lights">' +
@@ -180,30 +183,32 @@ function nav(dest, tx = null) {
     (page === "home"
       ? '<img class="logo" src="logo.svg"><b>Kixha’s Techtical Series</b>'
       : ib("home", "데스크탑", "Grid3x3") +
-        (audio
-          ? "<b>Audio</b>"
-          : mouse
-            ? "<b>Mouse</b>"
-            : k
-              ? "<b>Keyboard</b>"
-              : "")) +
+        (graph
+          ? "<b>Graphics</b>"
+          : audio
+            ? "<b>Audio</b>"
+            : mouse
+              ? "<b>Mouse</b>"
+              : k
+                ? "<b>Keyboard</b>"
+                : "")) +
     "</div>" +
     (k
       ? '<div class="tabs"><i class="tabFill"></i>' +
         btn(
-          audio ? "aManage" : mouse ? "mManage" : "manage",
+          graph ? "gManage" : audio ? "aManage" : mouse ? "mManage" : "manage",
           "관리",
           "SlidersHorizontal",
           tab === "manage" ? "selected" : "",
         ) +
         btn(
-          audio ? "aTests" : mouse ? "mTests" : "tests",
+          graph ? "gTests" : audio ? "aTests" : mouse ? "mTests" : "tests",
           "테스트",
           "Activity",
           tab === "tests" ? "selected" : "",
         ) +
         btn(
-          audio ? "aGame" : mouse ? "mGame" : "game",
+          graph ? "gGame" : audio ? "aGame" : mouse ? "mGame" : "game",
           "미니게임",
           "Gamepad2",
           tab === "game" ? "selected" : "",
@@ -215,24 +220,28 @@ function nav(dest, tx = null) {
     ib("history", "테스트 기록", "History") +
     ib("settings", "설정", "Settings") +
     "</div>";
-  $("main").innerHTML = audio
-    ? Sound.view(dest, tx)
-    : mouse
-      ? PointerUI.view(dest, tx)
-      : page === "home"
-        ? home()
-        : page === "game"
-          ? HanRiver.view()
-          : page === "manage"
-            ? manage()
-            : page === "tests"
-              ? library()
-              : page === "test"
-                ? testView(tx)
-                : page === "settings"
-                  ? settings()
-                  : historyView();
+  $("main").innerHTML = graph
+    ? Graphics.view(dest, tx)
+    : audio
+      ? Sound.view(dest, tx)
+      : mouse
+        ? PointerUI.view(dest, tx)
+        : page === "home"
+          ? home()
+          : page === "game"
+            ? HanRiver.view()
+            : page === "manage"
+              ? manage()
+              : page === "tests"
+                ? library()
+                : page === "test"
+                  ? testView(tx)
+                  : page === "settings"
+                    ? settings()
+                    : historyView();
   $("main").scrollTop = 0;
+  if (graph) Graphics.enter(dest, tx);
+  Products.attach();
   if (audio) Sound.enter(dest, tx);
   if (mouse) PointerUI.enter(dest, tx);
   clock();
@@ -267,26 +276,7 @@ function brand(maker) {
 function home() {
   let intro = '<span class="load">기기 확인 중…</span>';
   if (pc) {
-    const gpu = pc.gpu,
-      omen = /omen.*16[- ]ap1/i.test(pc.model);
-    const image = (kind, src, alt) => {
-      const custom = read("photo" + kind, "");
-      if (/^data:image\/(png|webp|jpeg);base64,[a-zA-Z0-9+/=]+$/.test(custom))
-        src = custom;
-      return src
-        ? '<img title="' +
-            (kind === "laptop" ? esc(alt) : "제품군 대표 사진") +
-            '" class="' +
-            kind +
-            '" alt="' +
-            esc(alt) +
-            '" src="' +
-            src +
-            '">'
-        : '<button class="noPhoto" data-a="photo-laptop">' +
-            svg("Laptop", 126) +
-            "사진 선택</button>";
-    };
+    const gpu = pc.gpu;
     intro =
       '<div class="info">' +
       brand(pc.maker) +
@@ -294,6 +284,9 @@ function home() {
       esc(pc.model) +
       '">' +
       esc(pc.model).replace(/ (16-ap1xxx)$/, " <span>$1</span>") +
+      (pc.sku && pc.mobile
+        ? '<small class="pcSKU">' + esc(pc.sku) + "</small>"
+        : "") +
       '</h1><div class="parts"><div class="spec">' +
       svg("Cpu") +
       esc(pc.cpu || "CPU") +
@@ -303,19 +296,9 @@ function home() {
       (pc.mobile ? "mobile" : "desktop") +
       '">' +
       (pc.mobile
-        ? image("laptop", omen ? "omen.webp" : pc.picture || "", pc.model)
-        : image("cpu", /amd/i.test(pc.cpu) ? "amd.jpg" : "intel.jpg", pc.cpu) +
-          (gpu
-            ? image(
-                "gpu",
-                /Radeon/i.test(gpu)
-                  ? "rx.png"
-                  : /Arc/i.test(gpu)
-                    ? "arc.png"
-                    : "rtx.png",
-                gpu,
-              )
-            : "")) +
+        ? Products.slot("laptop", pc.model)
+        : Products.slot("cpu", pc.cpu) +
+          (gpu ? Products.slot("gpu", gpu) : "")) +
       "</div>";
   }
   return (
@@ -334,7 +317,7 @@ function home() {
               ? 'data-a="mManage"'
               : i === 2
                 ? 'data-a="manage"'
-                : 'disabled title="준비 중"') +
+                : 'data-a="gManage"') +
           "><i>" +
           '<img alt="" src="' +
           ["monitor", "mouse", "keyboard", "audio"][i] +
@@ -454,11 +437,11 @@ function manage() {
         "</output>",
     );
   return (
-    '<div class="wrap"><div class="between title"><h1 id="boardTitle" title="' +
+    '<div class="wrap"><div class="between title"><div class="bar keyName"><span id="keyArt"></span><h1 id="boardTitle" title="' +
     esc(activeDevice()?.name || "키보드") +
     '">' +
     esc(activeDevice()?.name || "내 키보드") +
-    '</h1><div class="bar">' +
+    '</h1></div><div class="bar">' +
     (previous ? ib("undo", "직전 설정 복원", "RotateCcw") : "") +
     btn("devices", deviceLabel(), "Cable") +
     btn("profiles", "프로필", "Layers") +
@@ -578,17 +561,18 @@ function settings() {
     group(
       "내 PC",
       "Monitor",
-      (pc?.mobile ? ["laptop"] : pc?.gpu ? ["cpu", "gpu"] : ["cpu"])
-        .map((k) =>
-          field(
-            { laptop: "노트북", cpu: "CPU", gpu: "GPU" }[k] + " 사진",
-            '<span class="bar">' +
-              btn("photo-" + k, "사진 선택", "Upload") +
-              ib("clear-" + k, "기본 사진 복원", "RotateCcw") +
-              "</span>",
-          ),
-        )
-        .join(""),
+      field("제품 사진 자동 조회", sw("productLookup", pref.productLookup)) +
+        (pc?.mobile ? ["laptop"] : pc?.gpu ? ["cpu", "gpu"] : ["cpu"])
+          .map((k) =>
+            field(
+              { laptop: "노트북", cpu: "CPU", gpu: "GPU" }[k] + " 사진",
+              '<span class="bar">' +
+                btn("photo-" + k, "사진 선택", "Upload") +
+                ib("clear-" + k, "기본 사진 복원", "RotateCcw") +
+                "</span>",
+            ),
+          )
+          .join(""),
       "green",
     ) +
     group(
@@ -648,11 +632,13 @@ function historyView() {
         svg("History", 42) +
         "저장된 기록이 없습니다." +
         btn(
-          Sound.tab(returnPage)
-            ? "aTests"
-            : PointerUI.tab(returnPage)
-              ? "mTests"
-              : "tests",
+          Graphics.tab(returnPage)
+            ? "gTests"
+            : Sound.tab(returnPage)
+              ? "aTests"
+              : PointerUI.tab(returnPage)
+                ? "mTests"
+                : "tests",
           "테스트 열기",
           "Activity",
           "primary",
@@ -678,10 +664,10 @@ function photo(k) {
       canvas.height = img.height * scale;
       canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
       img.close();
-      if (write("photo" + k, canvas.toDataURL("image/webp", 0.91))) {
+      if (write("photo" + k, canvas.toDataURL("image/webp", 0.93))) {
+        Products.refresh(k);
         toast("사진을 저장했습니다.");
         if (page === "home") nav("home");
-        if (page === "mManage") PointerUI.action("refreshPicture");
       }
     } catch {
       toast("사진 파일을 열 수 없습니다.");
@@ -690,7 +676,10 @@ function photo(k) {
   input.click();
 }
 
-function go(a) {
+function go(a, element) {
+  if (Graphics.tab(a)) return page === a ? undefined : nav(a);
+  if (a.startsWith("g-")) return Graphics.action(a.slice(2));
+  if (a.startsWith("art-")) return Products.action(a.slice(4), element);
   if (Sound.tab(a)) return page === a ? undefined : nav(a);
   if (a.startsWith("a-")) return Sound.action(a.slice(2));
   if (PointerUI.tab(a)) return page === a ? undefined : nav(a);
@@ -727,20 +716,22 @@ function go(a) {
   if (["settings", "history"].includes(a)) {
     if (!["settings", "history"].includes(page))
       returnPage =
-        page === "aTest"
-          ? "aTests"
-          : page === "mTest"
-            ? "mTests"
-            : page === "test"
-              ? "tests"
-              : page;
+        page === "gTest"
+          ? "gTests"
+          : page === "aTest"
+            ? "aTests"
+            : page === "mTest"
+              ? "mTests"
+              : page === "test"
+                ? "tests"
+                : page;
     return nav(a);
   }
   if (a === "back") return nav(page === "test" ? "tests" : returnPage);
   if (a.startsWith("test-")) return nav("test", a.slice(5));
-  if (a.startsWith("photo-")) return photo(a.slice(6));
+  if (a.startsWith("photo-")) return photo(Products.localKey(a.slice(6)));
   if (a.startsWith("clear-")) {
-    localStorage.removeItem("photo" + a.slice(6));
+    Products.reset(Products.localKey(a.slice(6)));
     return toast("기본 사진으로 복원했습니다.");
   }
   if (a.startsWith("lock")) return post("toggle", { index: +a.slice(4) });
@@ -829,7 +820,7 @@ function go(a) {
   if (a === "credits")
     return modal(
       "크레딧",
-      '<div class="credits"><img width="76" src="logo.svg"><h2>Kixha’s Techtical Series</h2><p>Keyboard · Mouse · Audio · ' +
+      '<div class="credits"><img width="76" src="logo.svg"><h2>Kixha’s Techtical Series</h2><p>Graphics · Keyboard · Mouse · Audio · ' +
         esc(version) +
         "</p><p>Pretendard · Lucide · Simple Icons · NAudio</p><small>Powered By Kixha's R.Q.H</small>" +
         (pc?.source
@@ -886,7 +877,7 @@ document.addEventListener("click", (e) => {
   let b = e.target.closest("[data-a]");
   if (b) {
     if (e.detail) b.blur();
-    go(b.dataset.a);
+    go(b.dataset.a, b);
   }
 });
 $("#resize").onmousedown = () => post("resize");
@@ -911,6 +902,7 @@ document.addEventListener("input", (e) => {
 document.addEventListener("change", (e) => {
   const t = e.target;
   if (t.id === "layout") return changeLayout(t.value);
+  if (t.id === "productLookup") Products.clear();
   if (!Object.hasOwn(pref, t.id)) return;
   pref[t.id] = t.type === "checkbox" ? t.checked : t.value;
   write("prefs", pref);
@@ -920,23 +912,17 @@ function receive(data) {
   Sound.receive(data);
   PointerUI.receive(data);
   if (data.version) version = data.version;
-  if (data.photo && pc) {
-    Object.assign(pc, data.photo);
-    if (page === "home") nav("home");
-  }
+  Products.receive(data);
+  Graphics.receive(data);
   if (data.pc) {
     pc = data.pc;
     detectDevices(pc.devices, true);
     if (current?.diag) redrawKeys();
-    if (
-      pc.mobile &&
-      !/omen.*16[- ]ap1/i.test(pc.model) &&
-      !read("photolaptop", "")
-    )
-      post("picture");
+
     if (["home", "settings", "manage"].includes(page)) nav(page);
     if (page === "home" && !splashOpen) revealPage("ready");
   }
+  if (data.pc && ["gManage", "aManage"].includes(page)) Products.attach();
   if (data.devices && pc) {
     pc.devices = data.devices;
     detectDevices(pc.devices);
@@ -970,6 +956,7 @@ matchMedia("(prefers-color-scheme: dark)").onchange = style;
 window.addEventListener("focus", () => {
   if (page === "manage") post("sync");
   if (page === "mManage") post("pointer");
+  if (page === "gManage" && !$("dialog").open) Graphics.focus();
 });
 window.addEventListener("keyup", (e) => {
   if (

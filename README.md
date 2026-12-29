@@ -1,13 +1,14 @@
 # Kixha's Techtical Series
 
-Windows hardware utilities in one desktop app. [Download the Windows x64 MSI for v1.6.1](https://github.com/kimhapool/Kixha-s-Techtical-Series/raw/refs/heads/main/Keyboard/Kixha-Techtical-Series-1.6.1.msi).
+Windows hardware utilities in one desktop app. [Download the Windows x64 MSI for v1.7.0](https://github.com/kimhapool/Kixha-s-Techtical-Series/raw/refs/heads/main/Keyboard/Kixha-Techtical-Series-1.7.0.msi).
 
 | Section | Contents |
 | --- | --- |
+| [Graphics](./Graphics/) | GPU and display management, 27 display tests and 3D Prism Stack |
 | [Audio](./Audio/) | Windows audio mixer, 26 audio tests and Rhythm Line |
 | [Mouse](./Mouse/) | Windows pointer controls, 27 mouse tests and 3D Orbital Break |
 | [Keyboard](./Keyboard/) | Keyboard management, input diagnostics, typing practice, Han River Sprint and the shared Windows host |
 
-In the three management views, hover over a setting or use Tab to read its Korean description. Press Esc to dismiss the hint.
+In the four management views, hover over a setting or use Tab to read its Korean description. Press Esc to dismiss the hint.
 
-Graphics is reserved for future modules. The shared installer and signed update manifest stay under Keyboard so existing installations can upgrade.
+Open a product photo to check its source or correct the model. Generic device names may need a manual match. The shared installer and signed update manifest stay under Keyboard so existing installations can upgrade.

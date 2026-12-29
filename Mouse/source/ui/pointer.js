@@ -172,12 +172,12 @@ const PointerUI = (() => {
         }
         // Only key out the known white studio backdrop, starting at the edges.
         const c = document.createElement("canvas");
-        c.width = c.height = 760;
+        c.width = c.height = 1200;
         const ctx = c.getContext("2d");
-        ctx.drawImage(image, 0, 0, 760, 760);
-        const img = ctx.getImageData(0, 0, 760, 760),
+        ctx.drawImage(image, 0, 0, 1200, 1200);
+        const img = ctx.getImageData(0, 0, 1200, 1200),
           v = img.data;
-        const queue = new Int32Array(760 * 760);
+        const queue = new Int32Array(1200 * 1200);
         let size = 0;
         function add(i) {
           let p = i * 4;
@@ -189,10 +189,10 @@ const PointerUI = (() => {
         add(0);
         for (let n = 0; n < size; n++) {
           const i = queue[n];
-          if (i % 760) add(i - 1);
-          if (i % 760 < 759) add(i + 1);
-          if (i >= 760) add(i - 760);
-          if (i < 760 * 759) add(i + 760);
+          if (i % 1200) add(i - 1);
+          if (i % 1200 < 1199) add(i + 1);
+          if (i >= 1200) add(i - 1200);
+          if (i < 1200 * 1199) add(i + 1200);
         }
         ctx.putImageData(img, 0, 0);
         el.replaceChildren(c);
@@ -201,9 +201,20 @@ const PointerUI = (() => {
     }
     if (!model) return;
     if (custom) return draw(custom);
-    if (photoInfo?.key === key) return draw(photoInfo.picture);
+    if (!pref.productLookup) return;
     if (!read("autoMousePhoto", true)) return;
+    if (photoInfo?.key === key) return draw(photoInfo.picture);
     pending = key;
+    const corrected = Products.corrected("mouse:" + model, model);
+    if (corrected !== model) {
+      Products.mouse(corrected, key, (asset) => {
+        if (shown === key && pending === key && asset) {
+          photoInfo = { ...asset, key };
+          showPicture(true);
+        }
+      });
+      return;
+    }
     post("mousePhoto", { model, white });
   }
   function deviceInfo() {
@@ -295,7 +306,12 @@ const PointerUI = (() => {
     if (d.mousePhoto) {
       const { model, white, picture } = d.mousePhoto;
       const key = model + ":" + white;
-      if (key === pending && key === shown && picture) {
+      if (
+        key === pending &&
+        key === shown &&
+        picture &&
+        Products.corrected("mouse:" + model, model) === model
+      ) {
         photoInfo = { ...picture, key };
         showPicture(true);
         if ($("#mMice")) $("#mMice").innerHTML = list();
@@ -331,7 +347,9 @@ const PointerUI = (() => {
   function list() {
     const name = devices[0]?.name || "",
       source =
-        photoInfo?.key === shown && !read("photomouse:" + name, "")
+        pref.productLookup &&
+        photoInfo?.key === shown &&
+        !read("photomouse:" + name, "")
           ? photoInfo
           : null;
     return (
@@ -353,11 +371,18 @@ const PointerUI = (() => {
         .join("") || "<p>감지된 장치 없음</p>") +
       field(
         "제품 사진 자동 조회",
-        btn("m-autoPic", read("autoMousePhoto", true) ? "켬" : "끔"),
+        btn(
+          "m-autoPic",
+          !pref.productLookup
+            ? "전체 꺼짐"
+            : read("autoMousePhoto", true)
+              ? "켬"
+              : "끔",
+        ),
       ) +
       (name
         ? '<div class="bar mousePhotos">' +
-          btn("m-localPic", "사진 선택", "Upload") +
+          btn("m-zoom", "제품 사진", "Search") +
           btn("m-originalPic", "초기화", "RotateCcw") +
           (/VXE.*R1/i.test(name)
             ? btn("m-colorPic", whiteFor(name) ? "흰색" : "검정", "Palette")
@@ -404,6 +429,17 @@ const PointerUI = (() => {
     if (page === "mTest") return MouseTests.action(a);
     if (page === "mGame") return Orbit.action(a);
     const name = devices[0]?.name;
+    if (a === "zoom")
+      return Products.show(
+        "mouse",
+        name,
+        false,
+        pref.productLookup &&
+          read("autoMousePhoto", true) &&
+          photoInfo?.key === shown
+          ? photoInfo
+          : null,
+      );
     if (a === "localPic") return photo("mouse:" + name);
     if (
       a.startsWith("pick") ||
@@ -415,11 +451,20 @@ const PointerUI = (() => {
         $("#mDevice").innerHTML = deviceInfo();
       }
       if (a === "autoPic") {
+        if (!pref.productLookup)
+          return toast("설정에서 제품 사진 자동 조회를 먼저 켜세요.");
         photoInfo = null;
         write("autoMousePhoto", !read("autoMousePhoto", true));
       }
+      if (a === "refreshPicture" || a === "originalPic" || a === "colorPic") {
+        photoInfo = null;
+        pending = "";
+      }
       if (a === "originalPic" || a === "colorPic") {
-        localStorage.removeItem("photomouse:" + name);
+        {
+          localStorage.removeItem("photomouse:" + name);
+          Products.reset("mouse:" + name);
+        }
         write("mouseWhite:" + name, a === "colorPic" && !whiteFor(name));
       }
       showPicture(true);

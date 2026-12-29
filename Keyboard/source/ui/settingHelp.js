@@ -124,6 +124,11 @@
       "연결된 마우스를 확인하고 표시할 제품과 사진을 고릅니다. Windows 마우스 설정은 여러 장치에 공통으로 적용됩니다.",
     "m-autoPic":
       "모델명으로 제품 사진을 찾습니다. 일치하는 사진을 찾지 못하면 기본 그림을 표시합니다.",
+    "m-zoom": "제품 사진을 확대하고 모델명이나 사진을 직접 바꿉니다.",
+    "art-match": "이 장치의 사진을 찾을 때 사용할 모델명을 저장합니다.",
+    "art-upload": "선택한 이미지를 이 기기의 제품 사진으로 사용합니다.",
+    "art-reset": "직접 지정한 이름과 사진을 지우고 자동 인식으로 돌아갑니다.",
+    "g-add": "선택한 화면의 해상도와 주사율을 다시 쓸 수 있게 저장합니다.",
     "m-localPic":
       "이 제품에 사용할 JPG, PNG 또는 WebP 사진을 PC에서 고릅니다. 선택한 사진은 이 앱에 저장됩니다.",
     "m-originalPic":
@@ -177,6 +182,13 @@
     const id = el.id,
       fader = el.dataset.fader,
       action = el.dataset.a || "";
+    if (action.startsWith("g-load-"))
+      return "프로필의 해상도와 주사율을 불러옵니다. 미리 보기를 눌러 적용하세요.";
+    if (action.startsWith("g-del-"))
+      return "화면 설정을 유지한 채 저장한 프로필만 삭제합니다.";
+    if (id === "modelEdit")
+      return "사진 검색에 사용할 제조사와 모델명을 입력하세요.";
+    if (el.dataset.hint) return el.dataset.hint;
     if (el.dataset.explain)
       return el.dataset.explain.startsWith("mp-")
         ? mouse[el.dataset.explain.slice(3)]
@@ -216,7 +228,7 @@
   }
 
   const pageSelector =
-    ":is([data-page=manage],[data-page=mManage],[data-page=aManage])";
+    ":is([data-page=manage],[data-page=mManage],[data-page=aManage],[data-page=gManage])";
   const selector =
     "input,select,button[data-a],.sndFormat,[data-explain],[data-unavailable]";
   const tip = document.createElement("div");

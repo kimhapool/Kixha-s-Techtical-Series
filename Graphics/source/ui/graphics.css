@@ -1,0 +1,493 @@
+.tabs:has([data-a="gTests"].selected) .tabFill {
+  left: calc(4px + (100% - 8px) / 3);
+}
+.tabs:has([data-a="gGame"].selected) .tabFill {
+  left: calc(4px + (100% - 8px) * 2 / 3);
+}
+button.artSlot,
+button.artSlot:hover:enabled {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: none;
+  box-shadow: none;
+  border: none;
+  width: 100%;
+  height: 100%;
+  color: var(--sub);
+  cursor: zoom-in;
+  border-radius: 15px;
+}
+button.artSlot img,
+.desktop button.artSlot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+  transition: transform 0.45s var(--ease);
+}
+button.artSlot:hover img {
+  transform: scale(1.03);
+}
+button.artSlot small {
+  font-size: 12px;
+  line-height: 15px;
+  font-weight: 500;
+}
+.product.desktop {
+  gap: 20px;
+}
+.product.desktop button.artSlot {
+  flex: 1;
+}
+.pcSKU {
+  font-size: 13px;
+  margin-left: 12px;
+  color: var(--sub);
+  font-weight: 560;
+  letter-spacing: 0.015em;
+  vertical-align: middle;
+}
+dialog:has(.photoPreview) {
+  width: min(880px, 94vw);
+}
+.photoPreview {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  text-align: center;
+  padding-top: 14px;
+}
+.pictureStage {
+  height: min(48vh, 480px);
+  display: grid;
+  place-items: center;
+}
+.pictureStage img {
+  max-width: 100%;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  border-radius: 12px;
+}
+.photoPreview small {
+  overflow-wrap: anywhere;
+  color: var(--sub);
+  user-select: text;
+}
+.photoPreview .bar {
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.photoPreview input {
+  flex: 1;
+  min-width: 140px;
+}
+.keyName {
+  min-width: 0;
+}
+.keyName h1 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#keyArt:empty {
+  display: none;
+}
+#keyArt .artSlot {
+  width: 88px;
+  height: 60px;
+}
+.soundDeck aside > .artSlot {
+  height: clamp(180px, 35vh, 360px);
+  padding: 8px;
+}
+.soundCard h3 .artSlot,
+.gxGPU .artSlot {
+  width: 62px;
+  height: 48px;
+  flex-shrink: 0;
+}
+.gxGPU .artSlot small,
+.soundCard h3 .artSlot small,
+#keyArt .artSlot small {
+  font-size: 10px;
+  line-height: 12px;
+}
+.gxGrid {
+  display: grid;
+  grid-template-columns: minmax(285px, 36%) minmax(0, 1fr);
+  gap: clamp(20px, 3.1vw, 48px);
+}
+.gxGrid aside,
+.gxControls {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.gxHardware {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  color: var(--sub);
+  padding-bottom: 5px;
+}
+.gxHardware button.artSlot {
+  height: clamp(145px, 24vh, 264px);
+  filter: drop-shadow(0 12px 12px var(--shadow));
+  margin-bottom: 14px;
+}
+.gxHardware h2 {
+  font-size: 21px;
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+.gxGPU {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 5px;
+}
+.gxGPU select {
+  min-width: 0;
+  flex: 1;
+  text-overflow: ellipsis;
+}
+.gxGrid .row > select {
+  max-width: 62%;
+  text-overflow: ellipsis;
+}
+.gxGrid .row > span {
+  min-width: max-content;
+}
+.gxGrid aside .row {
+  min-height: 39px;
+  font-size: 14px;
+}
+.gxGrid .wide {
+  height: 39px;
+  min-height: 38px;
+  padding: 0 4px;
+  font-size: 14px;
+  border-radius: 8px;
+}
+.gxGrid .wide svg {
+  margin: 0 0 0 auto;
+  width: 16px;
+}
+.gxGrid aside .wide {
+  border-top: 1px solid var(--line);
+}
+.gxApply {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.gxApply > span {
+  font-size: 13px;
+  color: var(--sub);
+}
+.gxLinks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 24px;
+}
+.gxLinks button:nth-child(n + 3) {
+  border-top: 1px solid var(--line);
+}
+#gxFind {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 16px;
+  font: inherit;
+  color: inherit;
+}
+.gxLib [hidden] {
+  display: none !important;
+}
+.gxTest canvas {
+  display: block;
+  width: 100%;
+  height: calc(100dvh - 302px);
+  min-height: 190px;
+  cursor: crosshair;
+  border-radius: 10px;
+  background: #080a12;
+}
+.gxSurface:fullscreen canvas {
+  width: 100vw;
+  height: 100vh;
+  border-radius: 0;
+  cursor: none;
+  outline: 0;
+}
+.gxFoot {
+  margin-top: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.gxTest p {
+  color: var(--sub);
+  font-size: 14px;
+}
+@media (max-width: 980px) {
+  .gxGrid {
+    grid-template-columns: minmax(250px, 35%) minmax(0, 1fr);
+    gap: 14px;
+  }
+  .gxLinks {
+    column-gap: 10px;
+  }
+  .gxGrid .wide {
+    font-size: 13px;
+  }
+  .gxGrid section.glass {
+    padding: 14px;
+  }
+  .gxGrid .row {
+    font-size: 14px;
+  }
+  .gxGrid .row input[type="range"] {
+    max-width: 125px;
+  }
+  #keyArt .artSlot {
+    width: 62px;
+  }
+}
+@media (max-width: 715px) {
+  .gxGrid {
+    display: flex;
+    flex-direction: column;
+  }
+  .gxGrid aside {
+    flex-direction: row;
+    align-items: center;
+  }
+  .gxGrid aside > * {
+    width: 50%;
+    min-width: 0;
+  }
+  .gxTest .title,
+  .gxFoot {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+}
+body button.artSlot,
+body button.artSlot:hover:enabled {
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  border: none;
+}
+.gxGPU select {
+  font-size: 13px;
+  width: 100%;
+  padding-inline: 6px;
+}
+.gxGPU button.artSlot {
+  width: 50px;
+}
+.prism {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 0 2.6vw;
+  border-radius: 27px;
+  height: calc(100dvh - 98px);
+  min-height: 355px;
+  color: white;
+  background: #080c25;
+  box-shadow: 0 10px 25px var(--shadow);
+}
+.prismSky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 71% 88%, #ae349e99, transparent 38%),
+    radial-gradient(ellipse at 25% 102%, #393bbcaa, transparent 50%),
+    radial-gradient(ellipse at 63% 53%, #086da998, transparent 52%),
+    linear-gradient(128deg, #090e28, #121334 59%, #210e41);
+}
+.prism canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  outline: 0;
+  touch-action: none;
+  cursor: pointer;
+}
+.prismTop {
+  position: absolute;
+  top: 24px;
+  left: 32px;
+  right: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 18px;
+}
+.prismTop .circle {
+  background: #ffffff22;
+  color: white;
+  border: none;
+}
+.prismTop input {
+  width: 82px;
+  accent-color: white;
+}
+.prismPoints {
+  position: absolute;
+  top: 7%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.prismPoints strong {
+  display: block;
+  font-size: clamp(42px, 8vh, 78px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+.prismPoints span,
+.prismIntro p {
+  color: #c3d8f9;
+}
+.prismPoints i {
+  display: block;
+  margin-top: 10px;
+  color: #91ffff;
+  font-style: normal;
+}
+.prismIntro {
+  position: absolute;
+  left: 50%;
+  top: 49%;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  border-radius: 30px;
+  min-width: 280px;
+  padding: 36px;
+  background: #0d163bbb;
+  backdrop-filter: blur(22px);
+  border: 1px solid #ffffff3b;
+}
+.prismIntro h1 {
+  font-size: clamp(34px, 5vw, 68px);
+  font-weight: 710;
+  letter-spacing: -0.06em;
+  color: white;
+  margin: 0;
+}
+.prismIntro p {
+  font-size: 16px;
+  line-height: 1.6;
+  text-wrap: balance;
+  margin: 12px 0 26px;
+}
+.prismIntro button.primary {
+  font-size: 17px;
+  padding: 13px 34px;
+  border-radius: 30px;
+  background: white;
+  color: #142750;
+  border: 0;
+  box-shadow: 0 0 28px #74dfff44;
+}
+.prismIntro button.primary:hover {
+  background: #c6f7ff;
+  color: #142750;
+}
+.prism[data-state="intro"] .prismIntro {
+  left: 8%;
+  width: 40%;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+  transform: translateY(-50%);
+  background: none;
+  backdrop-filter: none;
+  border: 0;
+}
+.prism[data-state="intro"] .prismTop b {
+  visibility: hidden;
+}
+.prism [hidden] {
+  display: none !important;
+}
+@media (max-aspect-ratio: 1/1) {
+  .prism[data-state="intro"] .prismIntro {
+    top: 10%;
+    left: 4%;
+    width: 92%;
+    text-align: center;
+    transform: none;
+  }
+  .prismIntro p {
+    font-size: 14px;
+    margin: 6px 0 14px;
+  }
+}
+@media (max-width: 980px) {
+  .gxGPU {
+    position: relative;
+    margin-top: 14px;
+  }
+  .gxGPU button.artSlot {
+    position: absolute;
+    right: 0;
+    top: -53px;
+    height: 45px;
+  }
+  .gxGPU select {
+    max-width: 100%;
+    font-size: 12px;
+  }
+  .gxGrid aside > section h3 {
+    padding-right: 52px;
+  }
+}
+.product.desktop button.artSlot img {
+  max-width: 100%;
+  max-height: 100%;
+  height: auto;
+  width: auto;
+  min-height: 0;
+}
+.artSlot img:not([src="omen.webp"]) {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+}
+.prismIntro p,
+.gxTest p {
+  word-break: keep-all;
+}
+.gxSurface:fullscreen canvas {
+  min-height: 0;
+}
+.gxSurface:fullscreen {
+  overflow: hidden;
+  background: #000;
+}
+.gxSurface:fullscreen canvas {
+  image-rendering: pixelated;
+}
