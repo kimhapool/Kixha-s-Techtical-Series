@@ -26,7 +26,7 @@ const HanRiver = (() => {
   }
   const view =
     () => `<div class="riverScene" role="region" aria-label="한강 스프린트">
-  <canvas id="river" aria-label="키보드가 직접 노를 젓는 한강 카약 경주"></canvas>
+  <canvas id="river" aria-label="키보드가 직접 노를 젓는 한강 보트 경주"></canvas>
   <div id="raceSurface"></div>
   <div class="raceTools">${ib("race-sound", "소리", "Volume2")}${ib("race-reset", "처음부터", "RotateCcw")}</div>
   </div>`;
@@ -136,6 +136,7 @@ const HanRiver = (() => {
     }
     state.accum = 0;
     const pb = best();
+    panel.parentElement.dataset.course = String(length);
     panel.dataset.mode = "ready";
     panel.innerHTML = `<div class="raceHead"><h1>한강 스프린트</h1><div class="course" role="group" aria-label="경주 거리">
       ${[300, 600, 1000].map((m) => '<button data-a="race-' + m + '" aria-pressed="' + (length === m) + '">' + (m === 1000 ? "1 km" : m + " m") + "</button>").join("")}
@@ -342,7 +343,7 @@ const HanRiver = (() => {
   function enter() {
     sound = read("riverSound", true);
     panel = $("#raceSurface");
-    scene = new RiverScene($("#river"));
+    scene = createRaceScene($("#river"));
     reset();
     if (motionOK()) cascade([$(".raceHead"), $(".raceStart")], 0, 72);
     window.addEventListener("keydown", handle);
@@ -359,7 +360,10 @@ const HanRiver = (() => {
         quiet();
         return;
       }
-      if (s.mode !== "racing" && now - last < 1000 / (motionOK() ? 30 : 10))
+      if (
+        now - last <
+        1000 / (s.mode === "racing" ? 120 : motionOK() ? 30 : 10) - 0.6
+      )
         return;
       let dt = Math.min(0.15, (now - last) / 1000);
       last = now;
@@ -406,6 +410,7 @@ const HanRiver = (() => {
     window.removeEventListener("keyup", handle);
     window.removeEventListener("blur", release);
     if (audio) audio.ac.close().catch(() => {});
+    scene?.dispose?.();
     scene = panel = state = audio = null;
   }
   return { view, enter, leave, action };

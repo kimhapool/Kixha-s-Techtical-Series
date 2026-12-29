@@ -644,7 +644,7 @@ class RiverScene {
   }
   buoy(x, z, side, gate = false) {
     if (z < -7 || z > 145) return;
-    const [a, b, m] = this.project(x, z),
+    const [a, b, m] = this.project(x, z, this.level(x, z)),
       c = this.c;
     if (a < -m || a > this.w + m || b > 720 + 2 * m) return;
     c.save();
@@ -701,7 +701,7 @@ class RiverScene {
   }
   gate(g, z) {
     if (z < -5 || z > 120) return;
-    const [a, b, m] = this.project(g.x, z);
+    const [a, b, m] = this.project(g.x, z, this.level(g.x, z));
     let c = this.c;
     c.save();
     c.globalAlpha = Math.max(0.1, Math.min(1, (z + 5) / 5));
@@ -789,9 +789,9 @@ class RiverScene {
     const dir = o.side;
     for (let j = 0; j < 12; j++)
       this.drops.push({
-        x: s.x + dir * 2.1,
-        z: s.z + o.sweep - 0.48,
-        y: 0.04,
+        x: o.x,
+        z: o.z,
+        y: o.water + 0.04,
         v: 1 + Math.random() * 2.3,
         dx: dir * (0.3 + Math.random() * 1.9),
         dz: -0.55 - Math.random() * 2,
@@ -814,7 +814,7 @@ class RiverScene {
         const u =
           p.x +
           side * (1.06 + dz * 0.21 + Math.sin(j * 0.33 + b.phase) * 0.045);
-        const [x, y, m] = this.project(u, p.z - s.z);
+        const [x, y, m] = this.project(u, p.z - s.z, this.level(u, p.z - s.z));
         if (x < -50 || x > this.w + 50) continue;
         c.globalAlpha =
           Math.max(0, (1 - j / 100) * 0.78) *
@@ -1059,8 +1059,9 @@ class RiverScene {
     }
     for (const dir of [-1, 1]) {
       slab(
-        !i && (s.pressed.has(dir < 0 ? "ArrowLeft" : "ArrowRight") ||
-          s.pressed.has(dir < 0 ? "KeyA" : "KeyD"))
+        !i &&
+          (s.pressed.has(dir < 0 ? "ArrowLeft" : "ArrowRight") ||
+            s.pressed.has(dir < 0 ? "KeyA" : "KeyD"))
           ? "#ffde5c"
           : "#627990",
         dir * 0.59,
@@ -1180,6 +1181,7 @@ class RiverScene {
     this.eye = 3.61 - 0.56 * racing;
     this.f = 610 + 50 * racing;
     this.camera = s.camera;
+    this.level = (x, z) => (motion ? Hull.water(x, z + s.z, s.waterTime) : 0);
     this.river(s);
     for (let [i, bridge] of [145, 393, 735, 944].entries())
       if (bridge < s.length) this.bridge(bridge - s.z, i);
@@ -1197,7 +1199,7 @@ class RiverScene {
         p.z += p.dz * dt;
         p.v -= 9.81 * dt;
         p.y += p.v * dt;
-        if (p.y < 0 || p.z - s.z < -6) continue;
+        if (p.y < this.level(p.x, p.z - s.z) || p.z - s.z < -6) continue;
         const [x, y, m] = this.project(p.x, p.z - s.z, p.y);
         this.oval("#effcffe6", x, y, p.size * m, p.size * m * 0.66);
       }
@@ -1212,7 +1214,9 @@ class RiverScene {
       }
     }
     this.drops = motion
-      ? this.drops.filter((p) => p.y >= 0 && p.z - s.z >= -6)
+      ? this.drops.filter(
+          (p) => p.y >= this.level(p.x, p.z - s.z) && p.z - s.z >= -6,
+        )
       : [];
   }
 }

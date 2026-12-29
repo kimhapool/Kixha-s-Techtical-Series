@@ -1,4 +1,4 @@
-# Kixha's Techtical Series · Keyboard 1.3.1
+# Kixha's Techtical Series · Keyboard 1.4.0
 
 ## 설치와 관리
 
@@ -25,7 +25,9 @@ Windows 10 또는 11 x64와 WebView2 Runtime이 필요합니다. MSI를 실행�
 
 ## 미니게임 · 한강 스프린트
 
-Keyboard에서 미니게임 탭을 열면 경주 보트 세 척이 출발선에 놓입니다. 키보드는 선내 바닥의 두 받침에 아랫단을 걸치고 윗단을 안쪽 벽에 기댄 채 직접 노를 젓습니다. 남산과 잠실 일대에서 모티브를 얻은 가상의 한강 코스입니다.
+Keyboard에서 미니게임 탭을 열면 경주 보트 세 척이 출발선에 놓입니다. 키보드는 선내 바닥의 두 받침에 아랫단을 걸치고 윗단을 안쪽 벽에 기댄 채 직접 노를 젓습니다. 첨부된 지형 예시를 바탕으로 꾸민 가상의 협곡 코스입니다. 실제 한강을 재현한 지도가 아닙니다.
+
+WebGL 2를 사용할 수 있으면 수목과 암벽 사이의 수로에서 바위 아치를 통과합니다. 기기에서 WebGL 2를 열 수 없으면 기존 2D 코스에서 같은 방식으로 경주할 수 있습니다.
 
 - 노을 300m, 낮 600m, 야간 1km 중 거리를 고릅니다. 출발을 누르거나 F와 J로 바로 시작합니다. 가운데 빨간 키보드가 플레이어입니다.
 - F와 J를 번갈아 누르면 가속합니다. 조향용 A와 D를 제외한 다른 영문 키와 숫자 키, Space도 쓸 수 있습니다. 길게 눌러 생기는 자동 반복은 제외하고 서로 다른 키를 교대로 누르면 더 빨라집니다. 최고 속도 제한은 없습니다. 두 키를 더 빠르게 번갈아 누를수록 노에 더 큰 힘이 전달됩니다.
@@ -45,7 +47,23 @@ GitHub의 배포 정보를 시작 시와 실행 중 4시간마다 확인합니�
 
 .NET 10 SDK와 PowerShell 7에서 `dotnet build Series.csproj -c Release`로 빌드합니다. WiX Toolset 4.0.6을 설치한 환경에서 `.\build.ps1 -Wix <wix.exe 경로>`로 dist에 MSI를 생성합니다. 소스의 Version을 올리면 같은 UpgradeCode로 새 버전이 만들어집니다. 배포용 -PublishFeed는 원래 배포자의 로컬 Windows CNG 키가 필요합니다. 개인 키는 저장소에 포함하지 않습니다. 별도 배포 시 업데이트 주소와 검증키를 교체하세요.
 
+## 1.4.0 그래픽과 검증
+
+- 네 거스트너 파의 수평·수직 변위를 합성합니다. 배와 노의 위치에서 매개변수를 역으로 풀어 물높이를 찾습니다. 노멀 맵은 연속적인 절차적 노이즈로 생성하고 두 방향으로 흘려 잔물결을 만듭니다. 파도가 모인 곳, 암벽 가장자리, 선체와 항적에 거품을 그립니다.
+- 코스별 2K HDRI 하늘과 방향광을 사용합니다. 물높이 0을 기준으로 반전한 카메라로 절벽과 보트를 다시 그린 뒤 파도 기울기로 반사를 굴절시킵니다. 필터링한 그림자와 파도 속 빛의 흡수 및 전방 산란 근사를 더합니다.
+- 노와 선체에서 물방울 파티클을 발생시킵니다. 카메라에서 장면 깊이까지 14개 지점의 그림자를 읽어 안개 속 빛을 누적합니다. 카메라 이동과 깊이에 따른 모션 블러, 코스마다 다른 컬러 그레이딩을 적용합니다. 설정에서 동작 효과를 끄면 큰 파도, 물방울과 모션 블러가 꺼집니다.
+- source에서 `node checks/hull.cjs`와 `node checks/swell.cjs`로 파도 역산, 속도와 기울기, 노의 추진과 선체 운동을 검사할 수 있습니다.
+
 ## 리소스
+
+Three.js 0.180.0과 HDRLoader, RoundedBoxGeometry, BufferGeometryUtils를 로컬로 묶었습니다. MIT 고지는 ui/three-license.txt에 있습니다. 하늘과 바위는 [Poly Haven CC0](https://polyhaven.com/license) 자료입니다. 원본 데이터는 실행 중 외부 요청이 없도록 로컬 스크립트에 Base64로 넣었습니다.
+
+- 300m · [Qwantani Dusk 2](https://polyhaven.com/a/qwantani_dusk_2_puresky)
+- 600m · [Kloppenheim 05](https://polyhaven.com/a/kloppenheim_05_puresky)
+- 1km · [Qwantani Moonrise](https://polyhaven.com/a/qwantani_moonrise_puresky)
+- 절벽 표면 · [Rock 3](https://polyhaven.com/a/rock_3)
+- 파도 모델 참고 · [NVIDIA GPU Gems, Effective Water Simulation from Physical Models](https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-1-effective-water-simulation-physical-models)
+
 
 Pretendard 1.3.9, Lucide 1.96 및 WebView2 고지는 ui 폴더의 각 라이선스 파일에 있습니다. 제조사 표식은 [Simple Icons](https://simpleicons.org/)를 사용했습니다. 제품 사진과 상표의 권리는 각 소유자에게 있습니다.
 

@@ -1,20 +1,24 @@
 # Kixha's Techtical Series · Keyboard
 
-The first module in Kixha's Windows hardware suite. Version 1.3.1 opens a desktop with PC identification and a Keyboard launcher. The other three modules are reserved.
+The first module in Kixha's Windows hardware suite. Version 1.4.0 opens a desktop with PC identification and a Keyboard launcher. The other three modules are reserved.
 
-- [Kixha-Techtical-Series-1.3.1.msi](./Kixha-Techtical-Series-1.3.1.msi) installs the 64-bit app for the current Windows user. Requires Windows 10/11 and Microsoft Edge WebView2 Runtime.
+- [Kixha-Techtical-Series-1.4.0.msi](./Kixha-Techtical-Series-1.4.0.msi) installs the 64-bit app for the current Windows user. Requires Windows 10/11 and Microsoft Edge WebView2 Runtime.
 - [source/](./source/) includes C# and local UI sources, a Korean guide and the WiX build script.
 - [update.json](./update.json) contains the signed release manifest. The application checks at launch and every four hours, verifies the ECDSA signature and SHA-256 digest, and starts the staged Windows Installer update on exit. The MSI does not carry an Authenticode publisher signature.
 
-## New in 1.3.1
+## New in 1.4.0
 
-**Keyboard → 미니게임 → 한강 스프린트** opens a boat race. Each keyboard stands on two deck supports and leans against the inner wall, driving the oars from inside the boat. Alternate F and J, steer with A/D or the left and right arrows, and cross the gold gates for a speed boost. Choose 300 m at sunset, 600 m in daylight or 1 km at night. The skyline is an original interpretation of Seoul.
+**Keyboard → 미니게임 → 한강 스프린트** opens a boat race. Each keyboard stands on two deck supports and leans against the inner wall, driving the oars from inside the boat. Alternate F and J, steer with A/D or the left and right arrows, and cross the gold gates for a speed boost. Choose 300 m at sunset, 600 m in daylight or 1 km at night. The course is a fictional gorge with stone arches, steep banks and trees.
+
+The new WebGL2 renderer combines Gerstner displacement with two scrolling normal samples, procedural noise and foam. It reflects the scene across the river plane, shades the wave crests with a forward scattering approximation, and uses filtered shadows, spray particles and volumetric light. Depth-based motion blur and three color grades run before the HUD. Reduced motion disables the waves, particles and blur. On machines without WebGL2 the previous 2D course runs with the same controls. The [resource notes](./source/README.md) include the HDR panoramas and rock textures.
 
 Alternating keystrokes drive both oars. The stroke rate and water resistance determine the speed, with no fixed speed cap. Steering and held-key repeats do not add strokes.
 
-The game runs a fixed-step hull model at 120 Hz. Four buoyancy samples, blade immersion, water resistance, steering and contact impulses drive motion. Times and speeds are game values. Run `node checks/hull.cjs` from `source` to test the physics.
+The game runs a fixed-step hull model at 120 Hz. Four buoyancy samples, blade immersion, water resistance, steering and contact impulses drive motion. Times and speeds are game values. Run `node checks/hull.cjs` and `node checks/swell.cjs` from `source` to test the physics.
 
 ![Han River Sprint](./source/docs/river.jpg)
+
+[Through the arch](./source/docs/race-bridge.jpg) · [Daylight](./source/docs/river-600.jpg) · [Moonlight](./source/docs/river-1km.jpg)
 
 Click anywhere on the keyboard in 관리 to open 전체 키 입력. Input tests keep running when the window loses focus. On return, previous results remain and no resume action is required. Input from other apps is not collected.
 

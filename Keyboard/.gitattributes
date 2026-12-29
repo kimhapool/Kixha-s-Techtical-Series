@@ -1,0 +1,4 @@
+# Bundled code and base64-wrapped local assets.
+source/ui/three.js linguist-vendored -diff
+source/ui/sky*.js linguist-generated -diff
+source/ui/stone.js linguist-generated -diff
