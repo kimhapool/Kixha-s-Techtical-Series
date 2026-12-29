@@ -824,10 +824,7 @@ textarea::placeholder {
 .signal #hint {
   color: white;
 }
-.paused section,
-.paused .boardbox {
-  opacity: 0.46;
-}
+
 .editor {
   align-items: stretch;
   padding: 34px !important;

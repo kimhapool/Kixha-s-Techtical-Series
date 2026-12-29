@@ -233,15 +233,15 @@ function revealPage(from) {
     cascade($$(".launch"), 140, 45, 20);
     return;
   }
-  if (
-    ["tests", "manage"].includes(dest) &&
-    ["manage", "tests"].includes(from)
-  ) {
+  const tabIndex = (p) =>
+    ["manage", "tests", "game"].indexOf(p === "test" ? "tests" : p);
+  if (tabIndex(dest) >= 0 && tabIndex(from) >= 0) {
+    const delta = tabIndex(dest) - tabIndex(from);
     play(
       $(".tabFill"),
       [
-        { translate: -dir * 100 + "% 0", scale: "1 1" },
-        { translate: -dir * 32 + "% 0", scale: "1.11 .93", offset: 0.4 },
+        { translate: -delta * 100 + "% 0", scale: "1 1" },
+        { translate: -delta * 32 + "% 0", scale: "1.11 .93", offset: 0.4 },
         { translate: "0 0", scale: "1 1" },
       ],
       285,
@@ -257,6 +257,7 @@ function revealPage(from) {
     ],
     245,
   );
+  if (dest === "game") return;
   if (dest === "manage") {
     animateKeys();
     cascade($$(".locks button"), 150, 40, 8);

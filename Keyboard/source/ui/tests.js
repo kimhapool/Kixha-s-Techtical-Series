@@ -191,7 +191,6 @@ function testView(id) {
     '</div><div class="bar">' +
     controls +
     ib("reset", "처음부터", "RotateCcw") +
-    btn("pause", "일시정지", "Pause") +
     btn("finish", pref.history ? "결과 저장" : "결과 보기", "Save", "primary") +
     '</div></div><section class="metrics glass"></section>' +
     (diag
@@ -224,7 +223,6 @@ function initTest(id) {
     hits: 0,
     score: "",
     started: null,
-    paused: false,
     ended: false,
     step: 0,
     repeats: 0,
@@ -590,7 +588,7 @@ function rate(s, elapsed) {
   }
 }
 function tick(s) {
-  if (!s || s.ended || s.paused || s.started === null || current !== s) return;
+  if (!s || s.ended || s.started === null || current !== s) return;
   let t = (performance.now() - s.started) / 1000;
   if (s.limit) {
     rate(s, Math.min(t, s.limit));
@@ -716,17 +714,11 @@ function inputKey(e) {
     !s ||
     s.text ||
     s.ended ||
-    s.paused ||
     $("dialog").open ||
     e.target.tagName === "SELECT" ||
     e.target.tagName === "BUTTON"
   )
     return;
-  if (e.ctrlKey && e.shiftKey && e.code === "KeyP") {
-    e.preventDefault();
-    testAction("pause");
-    return;
-  }
   e.preventDefault();
   let t = performance.now(),
     code = e.code || e.key,
@@ -821,10 +813,7 @@ function complete(s) {
   s.ended = true;
   stopTest();
   if (s.limit)
-    rate(
-      s,
-      Math.min(s.limit, ((s.paused || performance.now()) - s.started) / 1000),
-    );
+    rate(s, Math.min(s.limit, (performance.now() - s.started) / 1000));
   if (s.id === "code") s.score = "입력 " + s.count + "회";
   if (s.id === "heat")
     s.score = "사용 키 " + s.seen.size + "개 · 최다 " + s.freq + "회";
@@ -854,7 +843,7 @@ function complete(s) {
   $("dialog").onclose = () => {
     if (s === current && s.ended) {
       if ($("#entry")) $("#entry").disabled = true;
-      $$("[data-a=pause],[data-a=finish]").forEach((b) => (b.disabled = true));
+      $("[data-a=finish]").disabled = true;
     }
     $("dialog").onclose = null;
   };
@@ -870,44 +859,16 @@ function testAction(a) {
     if (!s.count) return toast("먼저 키를 입력하세요.");
     return complete(s);
   }
-  if (a === "pause" && !s.ended) {
-    const t = performance.now();
-    if (s.paused) {
-      const delta = t - s.paused;
-      if (s.started) s.started += delta;
-      s.downs = s.downs.map((v) => v + delta);
-      s.rolling = s.rolling.map((v) => v + delta);
-      s.paused = false;
-      s.ready = t;
-      s.first = s.beat = s.alt = 0;
-      if (s.id === "reaction") reaction(s);
-      if (s.id === "memory") {
-        memory(s, true);
-      }
-    } else {
-      s.paused = t;
-      clearTimeout(trigger);
-      s.held.clear();
-      s.block = s.pairDone = false;
-      s.up.clear();
-      s.repeatKey = null;
-      s.release = null;
-      if (s.diag) diagnose(s);
-    }
-    if ($("#entry")) {
-      $("#entry").disabled = !!s.paused;
-      if (!s.paused) $("#entry").focus();
-    }
-    const b = $("[data-a=pause]");
-    b.innerHTML =
-      svg(s.paused ? "Play" : "Pause", 18) + (s.paused ? "계속" : "일시정지");
-    b.blur();
-    $(".test").classList.toggle("paused", !!s.paused);
-  }
 }
 window.addEventListener("keydown", inputKey);
 window.addEventListener("keyup", inputKey);
+// Windows can deliver the release to another window. Only discard transient holds.
 window.addEventListener("blur", () => {
-  if (current && !current.paused && !current.ended && !$("dialog").open)
-    testAction("pause");
+  const s = current;
+  if (!s || s.ended) return;
+  s.held.clear();
+  s.up.clear();
+  s.pairDone = s.block = false;
+  s.repeatKey = s.release = null;
+  if (s.diag) diagnose(s);
 });

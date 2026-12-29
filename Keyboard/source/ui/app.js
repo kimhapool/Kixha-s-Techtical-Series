@@ -150,13 +150,14 @@ function style() {
 function nav(dest, tx = null) {
   const from = page;
   if (current) stopTest();
+  if (from === "game") HanRiver.leave();
   current = null;
   page = dest;
   if (dest === "manage" || dest === "tests") lastTab = dest;
   document.body.classList.toggle("home", page === "home");
   document.body.dataset.page = page;
   let tab = page === "test" ? "tests" : page;
-  const k = tab === "manage" || tab === "tests";
+  const k = ["manage", "tests", "game"].includes(tab);
   $("header").innerHTML =
     '<div class="bar"><div class="lights">' +
     ["close", "min", "max"]
@@ -185,6 +186,7 @@ function nav(dest, tx = null) {
           tab === "manage" ? "selected" : "",
         ) +
         btn("tests", "테스트", "Activity", tab === "tests" ? "selected" : "") +
+        btn("game", "미니게임", "Gamepad2", tab === "game" ? "selected" : "") +
         "</div>"
       : "<span></span>") +
     '<div class="bar end">' +
@@ -195,18 +197,21 @@ function nav(dest, tx = null) {
   $("main").innerHTML =
     page === "home"
       ? home()
-      : page === "manage"
-        ? manage()
-        : page === "tests"
-          ? library()
-          : page === "test"
-            ? testView(tx)
-            : page === "settings"
-              ? settings()
-              : historyView();
+      : page === "game"
+        ? HanRiver.view()
+        : page === "manage"
+          ? manage()
+          : page === "tests"
+            ? library()
+            : page === "test"
+              ? testView(tx)
+              : page === "settings"
+                ? settings()
+                : historyView();
   $("main").scrollTop = 0;
   clock();
   if (page === "test") initTest(tx);
+  if (page === "game") HanRiver.enter();
   if (page === "manage") dirty();
   revealPage(from);
 }
@@ -670,7 +675,9 @@ function go(a) {
       );
     return post(a);
   }
-  if (["home", "manage", "tests"].includes(a)) return nav(a);
+  if (a === "game" && page === "game") return;
+  if (a.startsWith("race-")) return HanRiver.action(a.slice(5));
+  if (["home", "manage", "tests", "game"].includes(a)) return nav(a);
   if (["settings", "history"].includes(a)) {
     if (!["settings", "history"].includes(page))
       returnPage = page === "test" ? "tests" : page;

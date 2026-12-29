@@ -209,9 +209,7 @@
     transition: transform 0.17s var(--ease);
     animation: appear 0.18s var(--ease);
   }
-  body:not(.still) .test.paused :is(section, .boardbox) {
-    transition: opacity 0.18s;
-  }
+
   body:not(.still) .testrow :is(.badge, svg),
   body:not(.still) .circle svg,
   body:not(.still) .art i {
@@ -354,7 +352,7 @@
   top: 4px;
   left: 4px;
   bottom: 4px;
-  width: calc(50% - 4px);
+  width: calc((100% - 8px) / 3);
   border-radius: 22px;
   background: linear-gradient(#2385ff, #075de0);
   border: 1px solid #258aff;
@@ -363,7 +361,10 @@
     0 3px 9px #0360d838;
 }
 .tabs:has([data-a="tests"].selected) .tabFill {
-  left: 50%;
+  left: calc(4px + (100% - 8px) / 3);
+}
+.tabs:has([data-a="game"].selected) .tabFill {
+  left: calc(4px + (100% - 8px) * 2 / 3);
 }
 @media (prefers-reduced-motion: no-preference) {
   body:not(.still) .tabFill {

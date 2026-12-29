@@ -1,0 +1,467 @@
+.tabs button {
+  width: 104px;
+  padding-inline: 6px;
+  gap: 5px;
+}
+@media (max-width: 900px) {
+  .tabs button {
+    width: 90px;
+    font-size: 13px;
+  }
+}
+body[data-page="game"] main {
+  padding: 0 13px 13px;
+}
+.riverScene {
+  position: relative;
+  margin: auto;
+  height: 100%;
+  max-width: 210vh;
+  border-radius: 22px;
+  overflow: hidden;
+  isolation: isolate;
+  color: #162849;
+  background: #80b4df;
+  font-variant-numeric: tabular-nums;
+}
+#river,
+#raceSurface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#raceSurface {
+  background: linear-gradient(
+    #fcffff27,
+    transparent 35%,
+    transparent 72%,
+    #051d432e
+  );
+}
+.raceHead,
+.raceTop,
+.raceTools,
+.raceStart,
+.raceSpeed,
+.raceControls,
+#raceFlash,
+.podium {
+  position: absolute;
+}
+.raceHead,
+.raceTop {
+  top: 4%;
+  left: 3%;
+}
+.raceHead h1 {
+  font-size: clamp(33px, 4vw, 64px);
+  font-weight: 840;
+  letter-spacing: -0.045em;
+  margin-bottom: 12px;
+  color: #102853;
+}
+.course,
+.raceTools,
+.raceStart,
+.raceTop,
+.raceControls,
+.raceControls div,
+.raceStart div {
+  display: flex;
+  align-items: center;
+}
+.raceTools {
+  top: 4%;
+  right: 2.6%;
+  gap: 8px;
+}
+.course,
+.raceTools button.circle,
+.raceStart,
+.raceTop,
+.podium {
+  background: #ffffffe0;
+  border: 1px solid #ffffffaa;
+  box-shadow:
+    inset 0 1px 1px #fff8,
+    0 4px 16px #15223f1e;
+  backdrop-filter: blur(18px) saturate(1.3);
+}
+.course {
+  border-radius: 40px;
+  padding: 3px;
+  width: max-content;
+}
+.riverScene button {
+  color: #102853;
+}
+.course button[data-a] {
+  min-height: 28px;
+  box-shadow: none;
+  border: none;
+  border-radius: 20px;
+  background: none;
+  padding: 4px 15px;
+}
+.course button[aria-pressed="true"][data-a],
+.course button[aria-pressed="true"][data-a]:hover,
+.raceStart button[data-a],
+.raceStart button[data-a]:hover,
+.podium button.primary {
+  background: #0d4fc7;
+  color: white;
+}
+.personal {
+  margin-top: 9px;
+  font-weight: 680;
+}
+.raceStart {
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 26px;
+  padding: 9px 10px 9px 19px;
+  gap: 22px;
+  white-space: nowrap;
+  font-weight: 640;
+}
+.raceStart button[data-a] {
+  border-radius: 19px;
+  padding: 11px 22px;
+  font-size: 16px;
+}
+.raceStart button[data-a]:hover {
+  background: #176af1;
+}
+.raceStart div,
+.raceControls div {
+  gap: 6px;
+}
+.riverScene kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #95a0ad;
+  background: #fff;
+  box-shadow: 0 2px 0 #acb6c7;
+  color: #172a4e;
+  font: 700 14px P;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+}
+.goldGate {
+  font-size: 26px;
+  color: #c15a00;
+  rotate: -90deg;
+}
+.raceTop {
+  border-radius: 18px;
+  padding: 12px 18px;
+  gap: 17px;
+}
+#raceRank {
+  font-size: 23px;
+  font-weight: 810;
+  letter-spacing: -0.02em;
+}
+.raceProgress {
+  width: clamp(235px, 25vw, 410px);
+}
+.raceProgress > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 640;
+  margin-bottom: 8px;
+}
+.track {
+  position: relative;
+  height: 6px;
+  border-radius: 8px;
+  background: #8090a54d;
+}
+.track i {
+  display: block;
+  height: 100%;
+  background: #1255d5;
+  border-radius: 8px;
+  transform-origin: left;
+}
+.track b {
+  position: absolute;
+  top: -1px;
+  display: block;
+  width: 8px;
+  height: 8px;
+  rotate: 45deg;
+  border-radius: 2px;
+  background: #ffa421;
+  box-shadow: 0 0 0 1px white;
+}
+.track .hit {
+  background: #06be93;
+}
+.track .miss {
+  background: #8b8790;
+}
+#raceFlash {
+  top: 19%;
+  left: 50%;
+  translate: -50% 0;
+  border-radius: 24px;
+  font-size: 18px;
+  color: white;
+  background: #142343de;
+  padding: 7px 16px;
+  font-weight: 710;
+}
+#raceFlash:empty {
+  display: none;
+}
+#raceFlash.bonus {
+  color: #ffe785;
+}
+.raceControls,
+.raceSpeed {
+  bottom: 4%;
+  font-weight: 620;
+  letter-spacing: 0;
+  color: white;
+  text-shadow: 0 1px 5px #062455ba;
+}
+.raceSpeed {
+  left: 3%;
+  font-size: 16px;
+}
+.raceSpeed strong {
+  font-size: 49px;
+  letter-spacing: -0.045em;
+  font-style: italic;
+  margin-right: 4px;
+}
+.raceSpeed span {
+  display: block;
+  font-size: 21px;
+}
+.boosting .raceSpeed strong {
+  color: #ffdb70;
+}
+.raceControls {
+  right: 3%;
+  gap: 17px;
+  font-size: 15px;
+}
+.raceControls kbd {
+  text-shadow: none;
+}
+.raceControls .lit {
+  background: #ffcf45;
+  transform: translateY(2px);
+  box-shadow: none;
+}
+#raceSurface[data-mode="done"] {
+  background: #0b215646;
+}
+.podium {
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(450px, 86%);
+  text-align: center;
+  padding: 30px 24px;
+  border-radius: 26px;
+  font-size: 16px;
+  font-weight: 630;
+}
+.podium h1 {
+  font-size: 42px;
+  padding: 10px 0;
+  color: #1855c3;
+}
+.podium h1 span {
+  margin-left: 12px;
+  color: #102853;
+}
+.podium b {
+  color: #124cae;
+  font-size: 14px;
+}
+.podium dl {
+  display: flex;
+  justify-content: space-around;
+  border-block: 1px solid #16284920;
+  padding: 21px 0;
+  margin: 24px 0;
+}
+.podium dt {
+  font-size: 14px;
+  color: #425273;
+}
+.podium dd {
+  font-size: 19px;
+  font-weight: 690;
+  margin: 5px 0 0;
+}
+.podium footer {
+  justify-content: center;
+}
+.podium button:not(.primary),
+.podium button:not(.primary):hover:enabled {
+  background: #fff !important;
+}
+@media (max-height: 660px), (max-width: 930px) {
+  .raceHead h1 {
+    font-size: 31px;
+    margin-bottom: 7px;
+  }
+  .raceStart {
+    gap: 15px;
+    padding: 7px 8px 7px 15px;
+    bottom: 2%;
+    font-size: 13px;
+  }
+  .raceTop {
+    padding: 8px 14px;
+  }
+  .raceSpeed strong {
+    font-size: 36px;
+  }
+  .raceControls {
+    gap: 9px;
+    font-size: 13px;
+  }
+  .raceStart button[data-a] {
+    padding: 8px 16px;
+  }
+  .personal {
+    font-size: 13px;
+  }
+}
+@media (max-aspect-ratio: 5/4) {
+  .raceControls {
+    flex-direction: column;
+  }
+}
+/* Hand-set race lettering and nautical signal stripes */
+.raceHead h1 {
+  position: relative;
+  display: inline-block;
+  transform: skewX(-10deg);
+  transform-origin: left bottom;
+  font-weight: 900;
+  letter-spacing: -0.055em;
+  color: #fff9e0;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.13em #13274c;
+  filter: drop-shadow(0 0.075em 0 #13274c);
+  margin-left: 0.06em;
+  margin-bottom: 0.36em;
+}
+.raceHead h1::after {
+  content: "";
+  display: inline-block;
+  width: 0.64em;
+  height: 0.62em;
+  margin-left: 0.24em;
+  background: conic-gradient(
+      #142442 25%,
+      #fff7de 0 50%,
+      #142442 0 75%,
+      #fff7de 0
+    )
+    0 0 / 50% 50%;
+  box-shadow: 0 0 0 0.055em #13274c;
+}
+.course {
+  border-radius: 10px;
+  background: #122447de;
+  padding: 3px;
+  box-shadow: none;
+  border: 0;
+}
+.riverScene .course button[data-a] {
+  border-radius: 7px;
+  font-size: 14px;
+  background: transparent;
+  color: #f9fafb;
+}
+.riverScene .course button[data-a]:hover:enabled {
+  background: #ffffff22;
+}
+.riverScene .course button[data-a][aria-pressed="true"],
+.riverScene .course button[data-a][aria-pressed="true"]:hover:enabled {
+  color: #10234a;
+  background: #ffe28a;
+}
+.personal {
+  text-shadow:
+    0 0 6px #fff0dc,
+    0 0 2px #fff9df;
+}
+.raceStart {
+  background: #0b2449de;
+  color: #fff;
+  border: 1px solid #d8f2ff5c;
+  box-shadow: 0 6px 20px #00143444;
+  border-radius: 16px;
+}
+.raceStart button[data-a],
+.raceStart button[data-a]:hover:enabled {
+  color: #13274c;
+  background: #ffe08b;
+  border-radius: 10px;
+  box-shadow: inset 0 -3px #df8b38;
+}
+.raceStart button[data-a]:hover:enabled {
+  background: #ffecae;
+}
+.raceStart .goldGate {
+  color: #ffe28a;
+}
+.raceStart kbd,
+.raceControls kbd {
+  box-shadow: 0 2px #6b85a6;
+  border: 0;
+}
+.raceControls .lit {
+  box-shadow: none;
+}
+.raceTop {
+  background: #102449ed;
+  color: white;
+  border: 1px solid #c6e7ff72;
+  border-radius: 13px;
+  box-shadow: 0 6px 20px #00143422;
+}
+.raceTop .track {
+  background: #7e91b1;
+}
+.raceTop .track i {
+  background: white;
+}
+.raceTop .track b {
+  border-radius: 1px;
+}
+#raceRank {
+  color: #ffe28a;
+  font-style: italic;
+}
+@media (max-height: 630px) {
+  .raceHead h1 {
+    font-size: 30px;
+    margin-bottom: 0.27em;
+  }
+  .personal {
+    margin-top: 4px;
+  }
+}
+@media (max-aspect-ratio: 6/5) {
+  .raceHead h1 {
+    font-size: 28px;
+  }
+}
+[data-course="1000"] .personal {
+  color: #fff;
+  text-shadow: 0 1px 4px #05234f;
+}
