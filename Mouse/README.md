@@ -1,14 +1,14 @@
 # Kixha's Techtical Series · Mouse
 
-Open **Mouse** on the desktop in version 1.6.0. The same Windows x64 installation includes Keyboard and [Audio](../Audio/).
+Open **Mouse** on the desktop in version 1.6.1. The same Windows x64 installation includes Keyboard and [Audio](../Audio/).
 
-- [Download the Windows MSI](https://github.com/kimhapool/Kixha-s-Techtical-Series/raw/refs/heads/main/Keyboard/Kixha-Techtical-Series-1.6.0.msi) for Windows 10/11 with WebView2 Runtime.
+- [Download the Windows MSI](https://github.com/kimhapool/Kixha-s-Techtical-Series/raw/refs/heads/main/Keyboard/Kixha-Techtical-Series-1.6.1.msi) for Windows 10/11 with WebView2 Runtime.
 - [Source and Korean guide](./source/) cover the settings, test conditions and build. The [shared host](../Keyboard/source/) loads all three modules.
 - [Update manifest](../Keyboard/update.json) includes the ECDSA signature and MSI digest for the app updater. The MSI has no Authenticode publisher signature.
 
 ## 관리
 
-Review 21 Windows settings, save local profiles, and apply changes to the current Windows account. The app looks up a product photo for recognized devices. Click the mouse image to open the continuous button monitor. Settings apply across pointing devices.
+Hover over each setting to see what changes. Review 21 Windows settings, save local profiles, and apply changes to the current Windows account. The app looks up a product photo for recognized devices. Click the mouse image to open the continuous button monitor. Settings apply across pointing devices.
 
 ![Management](./source/docs/mouse.jpg)
 

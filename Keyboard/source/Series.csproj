@@ -4,7 +4,7 @@
   <UseWindowsForms>true</UseWindowsForms><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
   <AssemblyName>KixhaSeries</AssemblyName><ApplicationIcon>Keyboard.ico</ApplicationIcon>
   <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-  <Product>Kixha's Techtical Series</Product><Company>Kixha</Company><Version>1.6.0</Version>
+  <Product>Kixha's Techtical Series</Product><Company>Kixha</Company><Version>1.6.1</Version>
   <RuntimeIdentifier>win-x64</RuntimeIdentifier><SelfContained>true</SelfContained>
   <DebugType>none</DebugType><PublishSingleFile>true</PublishSingleFile><IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
 </PropertyGroup>

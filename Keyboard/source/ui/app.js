@@ -801,7 +801,9 @@ function go(a) {
               (groups.find((g) => k.startsWith(g[3]))?.[0] || "") +
                 " " +
                 names[k],
-              "<b>" +
+              '<b data-explain="' +
+                esc(k) +
+                '">' +
                 [cfg[k], v]
                   .map((n) =>
                     k === "delay"

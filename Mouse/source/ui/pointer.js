@@ -89,7 +89,11 @@ const PointerUI = (() => {
   function control([id, title, min, max]) {
     const v = draft[id],
       key = "mp-" + id;
-    if (v == null) return field(title, "<span>지원 안 됨</span>");
+    if (v == null)
+      return field(
+        title,
+        '<span data-unavailable="' + id + '">지원 안 됨</span>',
+      );
     if (min == null) return field(title, sw(key, v));
     if (Array.isArray(min))
       return field(
@@ -495,7 +499,13 @@ const PointerUI = (() => {
             .map(([k, v]) =>
               field(
                 defs[k][1],
-                "<b>" + label(k, base[k]) + " → " + label(k, v) + "</b>",
+                '<b data-explain="mp-' +
+                  esc(k) +
+                  '">' +
+                  label(k, base[k]) +
+                  " → " +
+                  label(k, v) +
+                  "</b>",
               ),
             )
             .join("") +

@@ -1,0 +1,59 @@
+#settingHelp {
+  position: fixed;
+  overflow: visible;
+  z-index: 100;
+  inset: auto;
+  width: max-content;
+  max-width: min(306px, calc(100vw - 20px));
+  margin: 0;
+  padding: 10px 14px;
+  font:
+    510 14px/1.5 P,
+    "Malgun Gothic",
+    sans-serif;
+  letter-spacing: -0.014em;
+  text-align: left;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  pointer-events: none;
+  background: rgb(252 253 255 / 96%);
+  color: var(--ink);
+  border: 1px solid rgb(42 68 110 / 17%);
+  border-radius: 13px;
+  box-shadow:
+    inset 0 1px var(--glint),
+    0 2px 5px #0a234014,
+    0 9px 24px #0a23401c;
+  backdrop-filter: blur(20px) saturate(140%);
+}
+[data-theme="dark"] #settingHelp {
+  background: rgb(39 46 60 / 97%);
+  border-color: #ffffff2b;
+  box-shadow: 0 4px 22px #0006;
+}
+#settingHelp[hidden] {
+  display: none;
+}
+@media (forced-colors: active) {
+  #settingHelp {
+    border: 1px solid CanvasText;
+  }
+}
+#settingHelp::after {
+  content: "";
+  position: absolute;
+  left: var(--point);
+  width: 10px;
+  height: 10px;
+  border-right: inherit;
+  border-bottom: inherit;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+  bottom: -6px;
+}
+#settingHelp[data-side="below"]::after {
+  top: -6px;
+  bottom: auto;
+  transform: translateX(-50%) rotate(225deg);
+}
