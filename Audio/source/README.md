@@ -1,4 +1,4 @@
-# Kixha's Techtical Series · Audio 1.7.0
+# Kixha's Techtical Series · Audio 1.8.0
 
 Windows 10/11 x64와 WebView2 Runtime을 사용합니다. 설치 후 데스크탑의 Audio를 선택하세요.
 

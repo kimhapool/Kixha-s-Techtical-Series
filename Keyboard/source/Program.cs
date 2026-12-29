@@ -48,8 +48,87 @@ class SeriesWindow : Form
         if (msg.Msg == 0xFF && msg.WParam == 0) meter.Receive(msg.LParam);
         base.WndProc(ref msg);
     }
+    bool homeVisible;
+    CancellationTokenSource? usageSession;
+    InstalledApps.Snapshot? catalog;
+    Task<InstalledApps.Snapshot>? scanning;
+    int catalogId;
+    bool exporting;
+
+    void SyncMonitor()
+    {
+        bool active = homeVisible && WindowState != FormWindowState.Minimized && !IsDisposed;
+        if (active == (usageSession != null)) return;
+        if (!active)
+        {
+            usageSession?.Cancel();
+            usageSession = null;
+            return;
+        }
+        usageSession = new CancellationTokenSource();
+        _ = ReadUsage(usageSession);
+    }
+
+    async Task ReadUsage(CancellationTokenSource session)
+    {
+        try
+        {
+            using var meter = new UsageMonitor();
+            using var pulse = new PeriodicTimer(TimeSpan.FromSeconds(1));
+            do
+            {
+                var usage = await Task.Run(meter.Read, session.Token);
+                if (session.IsCancellationRequested) break;
+                Send(new { usage });
+            } while (await pulse.WaitForNextTickAsync(session.Token));
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception) { if (!session.IsCancellationRequested) Send(new { usageError = true }); }
+        finally
+        {
+            if (session == usageSession) usageSession = null;
+            session.Dispose();
+        }
+    }
+
+    async Task LoadCatalog(int id)
+    {
+        catalog = null;
+        catalogId = id;
+        var task = scanning ??= Task.Run(InstalledApps.Scan);
+        try
+        {
+            var result = await task;
+            if (catalogId != id || IsDisposed) return;
+            catalog = result;
+            Send(new { catalog, catalogId });
+        }
+        catch (Exception) { if (catalogId == id) Send(new { catalogId, catalogError = true }); }
+        finally { if (scanning == task) scanning = null; }
+    }
+
+    async Task ExportCatalog(int id)
+    {
+        var list = catalog;
+        if (exporting || id != catalogId || list == null || list.apps.Length == 0)
+        {
+            Send(new { catalogId=id, exportState="unavailable" });
+            return;
+        }
+        exporting = true;
+        try
+        {
+            var file = InstalledApps.ChoosePath(this, list);
+            if (file != null) await Task.Run(() => InstalledApps.Write(list, file));
+            Send(new { catalogId=id, exportState=file == null ? "cancelled" : "saved" });
+        }
+        catch (Exception) { Send(new { catalogId=id, exportState="failed" }); }
+        finally { exporting = false; }
+    }
+
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
+        homeVisible = false; SyncMonitor(); catalog = null; catalogId = 0;
         displays.Dispose(); meterTimer.Dispose(); timer.Dispose(); scanTimer.Dispose(); base.OnFormClosed(e);
     }
     const string Origin = "https://series.local/index.html";
@@ -69,6 +148,7 @@ class SeriesWindow : Form
         scanTimer.Tick += async (_, _) => await RefreshKeyboards();
         meterTimer.Tick += (_, _) => FlushMeter();
         displays.Expired=()=>{try{BeginInvoke(()=>Send(new{reverted=true}));}catch(InvalidOperationException){}};
+        Resize += (_, _) => SyncMonitor();
         Shown += Open;
     }
     async void Open(object? sender, EventArgs args)
@@ -130,6 +210,20 @@ class SeriesWindow : Form
             var json = message.RootElement;
             switch (json.GetProperty("op").GetString())
             {
+                case "monitor":
+                    homeVisible = json.GetProperty("active").GetBoolean();
+                    SyncMonitor();
+                    break;
+                case "inventory":
+                    await LoadCatalog(json.GetProperty("id").GetInt32());
+                    break;
+                case "forgetInventory":
+                    catalogId = 0;
+                    catalog = null;
+                    break;
+                case "exportInventory":
+                    await ExportCatalog(json.GetProperty("id").GetInt32());
+                    break;
                 case "close": Close(); break;
                 case "min": WindowState = FormWindowState.Minimized; break;
                 case "max":

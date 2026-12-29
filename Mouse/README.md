@@ -1,8 +1,8 @@
 # Kixha's Techtical Series · Mouse
 
-Open **Mouse** on the desktop in version 1.7.0. The same Windows x64 installation includes Keyboard, [Graphics](../Graphics/) and [Audio](../Audio/).
+Open **Mouse** on the desktop in version 1.8.0. The same Windows x64 installation includes Keyboard, [Graphics](../Graphics/) and [Audio](../Audio/).
 
-- [Download the Windows MSI](https://github.com/kimhapool/Kixha-s-Techtical-Series/raw/refs/heads/main/Keyboard/Kixha-Techtical-Series-1.7.0.msi) for Windows 10/11 with WebView2 Runtime.
+- [Download the Windows MSI](https://github.com/kimhapool/Kixha-s-Techtical-Series/raw/refs/heads/main/Keyboard/Kixha-Techtical-Series-1.8.0.msi) for Windows 10/11 with WebView2 Runtime.
 - [Source and Korean guide](./source/) cover the settings, test conditions and build. The [shared host](../Keyboard/source/) loads all four modules.
 - [Update manifest](../Keyboard/update.json) includes the ECDSA signature and MSI digest for the app updater. The MSI has no Authenticode publisher signature.
 

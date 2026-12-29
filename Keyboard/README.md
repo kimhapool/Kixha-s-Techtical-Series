@@ -1,10 +1,16 @@
 # Kixha's Techtical Series · Keyboard
 
-The first module in Kixha's Windows hardware suite. Version 1.7.0 opens a desktop with Keyboard, [Mouse](../Mouse/), [Graphics](../Graphics/) and [Audio](../Audio/) launchers.
+The first module in Kixha's Windows hardware suite. Version 1.8.0 opens a desktop with Keyboard, [Mouse](../Mouse/), [Graphics](../Graphics/) and [Audio](../Audio/) launchers.
 
-- [Kixha-Techtical-Series-1.7.0.msi](./Kixha-Techtical-Series-1.7.0.msi) installs the 64-bit app for the current Windows user. Requires Windows 10/11 and Microsoft Edge WebView2 Runtime.
+- [Kixha-Techtical-Series-1.8.0.msi](./Kixha-Techtical-Series-1.8.0.msi) installs the 64-bit app for the current Windows user. Requires Windows 10/11 and Microsoft Edge WebView2 Runtime.
 - [source/](./source/) includes C# and local UI sources, a Korean guide and the WiX build script.
 - [update.json](./update.json) contains the signed release manifest. The application checks at launch and every four hours, verifies the ECDSA signature and SHA-256 digest, and starts the staged Windows Installer update on exit. The MSI does not carry an Authenticode publisher signature.
+
+## New in 1.8.0
+
+**홈** samples CPU, physical RAM and the busiest available GPU engine once per second. Sampling stops when the window is minimized or you leave Home. A dash marks missing data.
+
+**기록** lists desktop programs from the machine and current user's uninstall registrations, plus current-user Windows packages with app entries. Search by name or publisher, sort by name and refresh before exporting. **전체 TXT 저장** writes all listed entries, versions, publishers, types and the scan time to a local UTF-8 text file. Portable tools and another user's private installations can be absent. The app list stays local.
 
 ## New in 1.7.0
 

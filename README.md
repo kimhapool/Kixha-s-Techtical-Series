@@ -1,6 +1,8 @@
 # Kixha's Techtical Series
 
-Windows hardware utilities in one desktop app. [Download the Windows x64 MSI for v1.7.0](https://github.com/kimhapool/Kixha-s-Techtical-Series/raw/refs/heads/main/Keyboard/Kixha-Techtical-Series-1.7.0.msi).
+Windows hardware utilities in one desktop app. [Download the Windows x64 MSI for v1.8.0](https://github.com/kimhapool/Kixha-s-Techtical-Series/raw/refs/heads/main/Keyboard/Kixha-Techtical-Series-1.8.0.msi).
+
+Open **홈** to see live CPU, RAM and GPU usage alongside the computer photo. Open **기록** to find installed apps by name or publisher. **전체 TXT 저장** saves the entire list to a UTF-8 text file you choose, even during a search. The clock icon still opens test history.
 
 | Section | Contents |
 | --- | --- |

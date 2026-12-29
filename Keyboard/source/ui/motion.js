@@ -210,7 +210,24 @@ function revealPage(from) {
   if (from === dest && dest !== "test") return;
   const dir =
     dest === "manage" || (from === "test" && dest === "tests") ? -1 : 1;
+  if (DesktopPanel.onDesktop(from) && DesktopPanel.onDesktop(dest)) {
+    play(
+      $(".tabFill"),
+      [
+        { translate: dest === "home" ? "100% 0" : "-100% 0" },
+        { translate: "0 0" },
+      ],
+      270,
+      0,
+      moveEase,
+    );
+  }
+  if (dest === "inventory") {
+    cascade($(".appSheet"), 30, 35, 12);
+    return;
+  }
   if (dest === "home") {
+    cascade($(".usageRow"), 80, 40, 10);
     cascade($$(".info>*"), 25, 46, 16);
     play(
       $(".product"),

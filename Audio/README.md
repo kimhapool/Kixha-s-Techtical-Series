@@ -1,8 +1,8 @@
 # Kixha's Techtical Series · Audio
 
-Open **Audio** from the desktop in version 1.7.0. Keyboard, Graphics, Mouse and Audio share a single installation.
+Open **Audio** from the desktop in version 1.8.0. Keyboard, Graphics, Mouse and Audio share a single installation.
 
-- [Windows x64 MSI](https://github.com/kimhapool/Kixha-s-Techtical-Series/raw/refs/heads/main/Keyboard/Kixha-Techtical-Series-1.7.0.msi) for Windows 10/11 with WebView2 Runtime.
+- [Windows x64 MSI](https://github.com/kimhapool/Kixha-s-Techtical-Series/raw/refs/heads/main/Keyboard/Kixha-Techtical-Series-1.8.0.msi) for Windows 10/11 with WebView2 Runtime.
 - [Source and Korean guide](./source/) cover volume controls, the 26 tests, game controls, privacy and build steps.
 - [Update manifest](../Keyboard/update.json) provides the signed version and digest. The MSI has no Authenticode publisher signature.
 

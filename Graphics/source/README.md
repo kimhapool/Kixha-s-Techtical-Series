@@ -1,4 +1,4 @@
-# Kixha's Techtical Series · Graphics 1.7.0
+# Kixha's Techtical Series · Graphics 1.8.0
 
 ## 화면 설정
 

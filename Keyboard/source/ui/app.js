@@ -180,7 +180,7 @@ function nav(dest, tx = null) {
       )
       .join("") +
     "</div>" +
-    (page === "home"
+    (DesktopPanel.onDesktop(page)
       ? '<img class="logo" src="logo.svg"><b>Kixha’s Techtical Series</b>'
       : ib("home", "데스크탑", "Grid3x3") +
         (graph
@@ -193,53 +193,65 @@ function nav(dest, tx = null) {
                 ? "<b>Keyboard</b>"
                 : "")) +
     "</div>" +
-    (k
-      ? '<div class="tabs"><i class="tabFill"></i>' +
-        btn(
-          graph ? "gManage" : audio ? "aManage" : mouse ? "mManage" : "manage",
-          "관리",
-          "SlidersHorizontal",
-          tab === "manage" ? "selected" : "",
-        ) +
-        btn(
-          graph ? "gTests" : audio ? "aTests" : mouse ? "mTests" : "tests",
-          "테스트",
-          "Activity",
-          tab === "tests" ? "selected" : "",
-        ) +
-        btn(
-          graph ? "gGame" : audio ? "aGame" : mouse ? "mGame" : "game",
-          "미니게임",
-          "Gamepad2",
-          tab === "game" ? "selected" : "",
-        ) +
-        "</div>"
-      : "<span></span>") +
+    (DesktopPanel.onDesktop(page)
+      ? DesktopPanel.tabs(page)
+      : k
+        ? '<div class="tabs"><i class="tabFill"></i>' +
+          btn(
+            graph
+              ? "gManage"
+              : audio
+                ? "aManage"
+                : mouse
+                  ? "mManage"
+                  : "manage",
+            "관리",
+            "SlidersHorizontal",
+            tab === "manage" ? "selected" : "",
+          ) +
+          btn(
+            graph ? "gTests" : audio ? "aTests" : mouse ? "mTests" : "tests",
+            "테스트",
+            "Activity",
+            tab === "tests" ? "selected" : "",
+          ) +
+          btn(
+            graph ? "gGame" : audio ? "aGame" : mouse ? "mGame" : "game",
+            "미니게임",
+            "Gamepad2",
+            tab === "game" ? "selected" : "",
+          ) +
+          "</div>"
+        : "<span></span>") +
     '<div class="bar end">' +
-    (page === "home" ? "<time></time>" : "") +
+    (DesktopPanel.onDesktop(page) ? "<time></time>" : "") +
     ib("history", "테스트 기록", "History") +
     ib("settings", "설정", "Settings") +
     "</div>";
-  $("main").innerHTML = graph
-    ? Graphics.view(dest, tx)
-    : audio
-      ? Sound.view(dest, tx)
-      : mouse
-        ? PointerUI.view(dest, tx)
-        : page === "home"
-          ? home()
-          : page === "game"
-            ? HanRiver.view()
-            : page === "manage"
-              ? manage()
-              : page === "tests"
-                ? library()
-                : page === "test"
-                  ? testView(tx)
-                  : page === "settings"
-                    ? settings()
-                    : historyView();
+  $("main").innerHTML =
+    page === "inventory"
+      ? DesktopPanel.inventoryView()
+      : graph
+        ? Graphics.view(dest, tx)
+        : audio
+          ? Sound.view(dest, tx)
+          : mouse
+            ? PointerUI.view(dest, tx)
+            : page === "home"
+              ? home()
+              : page === "game"
+                ? HanRiver.view()
+                : page === "manage"
+                  ? manage()
+                  : page === "tests"
+                    ? library()
+                    : page === "test"
+                      ? testView(tx)
+                      : page === "settings"
+                        ? settings()
+                        : historyView();
   $("main").scrollTop = 0;
+  DesktopPanel.navigate(from, dest);
   if (graph) Graphics.enter(dest, tx);
   Products.attach();
   if (audio) Sound.enter(dest, tx);
@@ -292,14 +304,16 @@ function home() {
       esc(pc.cpu || "CPU") +
       "</div>" +
       (gpu ? '<div class="spec">' + svg("Monitor") + esc(gpu) + "</div>" : "") +
-      '</div></div><div class="product ' +
+      '</div></div><div class="machineShowcase">' +
+      DesktopPanel.meters() +
+      '<div class="product ' +
       (pc.mobile ? "mobile" : "desktop") +
       '">' +
       (pc.mobile
         ? Products.slot("laptop", pc.model)
         : Products.slot("cpu", pc.cpu) +
           (gpu ? Products.slot("gpu", gpu) : "")) +
-      "</div>";
+      "</div></div>";
   }
   return (
     '<div class="landing"><div class="hero">' +
@@ -677,6 +691,8 @@ function photo(k) {
 }
 
 function go(a, element) {
+  if (a === "inventory") return page === a ? undefined : nav(a);
+  if (a.startsWith("list-")) return DesktopPanel.action(a);
   if (Graphics.tab(a)) return page === a ? undefined : nav(a);
   if (a.startsWith("g-")) return Graphics.action(a.slice(2));
   if (a.startsWith("art-")) return Products.action(a.slice(4), element);
@@ -909,6 +925,7 @@ document.addEventListener("change", (e) => {
   style();
 });
 function receive(data) {
+  DesktopPanel.receive(data);
   Sound.receive(data);
   PointerUI.receive(data);
   if (data.version) version = data.version;

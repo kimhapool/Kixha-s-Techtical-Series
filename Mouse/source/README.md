@@ -1,4 +1,4 @@
-# Kixha's Techtical Series · Mouse 1.7.0
+# Kixha's Techtical Series · Mouse 1.8.0
 
 ## 관리
 

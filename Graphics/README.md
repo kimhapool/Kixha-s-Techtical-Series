@@ -1,8 +1,8 @@
 # Kixha's Techtical Series · Graphics
 
-Open **Graphics** from the desktop in version 1.7.0. All four modules share one installation and a signed [update manifest](../Keyboard/update.json).
+Open **Graphics** from the desktop in version 1.8.0. All four modules share one installation and a signed [update manifest](../Keyboard/update.json).
 
-- [Download the Windows x64 MSI](https://github.com/kimhapool/Kixha-s-Techtical-Series/raw/refs/heads/main/Keyboard/Kixha-Techtical-Series-1.7.0.msi) for Windows 10/11 with WebView2 Runtime. The MSI has no Authenticode publisher signature.
+- [Download the Windows x64 MSI](https://github.com/kimhapool/Kixha-s-Techtical-Series/raw/refs/heads/main/Keyboard/Kixha-Techtical-Series-1.8.0.msi) for Windows 10/11 with WebView2 Runtime. The MSI has no Authenticode publisher signature.
 - [Source and Korean guide](./source/) include display controls, photo lookup, test conditions and build instructions.
 
 ## 관리
