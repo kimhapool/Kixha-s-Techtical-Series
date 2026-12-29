@@ -1,4 +1,4 @@
-# Kixha's Techtical Series · Keyboard 1.5.1
+# Kixha's Techtical Series · Keyboard 1.6.0
 
 ## 설치와 관리
 
@@ -45,7 +45,7 @@ GitHub의 배포 정보를 시작 시와 실행 중 4시간마다 확인합니�
 
 ## 빌드
 
-저장소 전체가 필요합니다. 같은 단계의 [Mouse](../../Mouse/source/) 소스가 공통 설치본에 포함됩니다.
+저장소 전체가 필요합니다. 같은 단계의 [Mouse](../../Mouse/source/)와 [Audio](../../Audio/source/) 소스가 공통 설치본에 포함됩니다.
 
 .NET 10 SDK와 PowerShell 7에서 `dotnet build Series.csproj -c Release`로 빌드합니다. WiX Toolset 4.0.6을 설치한 환경에서 `.\build.ps1 -Wix <wix.exe 경로>`로 dist에 MSI를 생성합니다. 소스의 Version을 올리면 같은 UpgradeCode로 새 버전이 만들어집니다. 배포용 -PublishFeed는 원래 배포자의 로컬 Windows CNG 키가 필요합니다. 개인 키는 저장소에 포함하지 않습니다. 별도 배포 시 업데이트 주소와 검증키를 교체하세요.
 

@@ -1,14 +1,14 @@
 # Kixha's Techtical Series · Keyboard
 
-The first module in Kixha's Windows hardware suite. Version 1.5.1 opens a desktop with Keyboard and [Mouse](../Mouse/) launchers.
+The first module in Kixha's Windows hardware suite. Version 1.6.0 opens a desktop with Keyboard, [Mouse](../Mouse/) and [Audio](../Audio/) launchers.
 
-- [Kixha-Techtical-Series-1.5.1.msi](./Kixha-Techtical-Series-1.5.1.msi) installs the 64-bit app for the current Windows user. Requires Windows 10/11 and Microsoft Edge WebView2 Runtime.
+- [Kixha-Techtical-Series-1.6.0.msi](./Kixha-Techtical-Series-1.6.0.msi) installs the 64-bit app for the current Windows user. Requires Windows 10/11 and Microsoft Edge WebView2 Runtime.
 - [source/](./source/) includes C# and local UI sources, a Korean guide and the WiX build script.
 - [update.json](./update.json) contains the signed release manifest. The application checks at launch and every four hours, verifies the ECDSA signature and SHA-256 digest, and starts the staged Windows Installer update on exit. The MSI does not carry an Authenticode publisher signature.
 
-## New in 1.5.1
+## New in 1.6.0
 
-Orbital Break now renders the spacecraft, station, rotating asteroids and ringed planet with Three.js and WebGL 2. The desktop includes [Mouse management, tests and 3D Orbital Break](../Mouse/). Build from the entire repository so the host can include the sibling Mouse sources.
+This release adds Audio, Rhythm Line and automatic product photo lookup for supported mice. Build from the entire repository so the shared host can load both sibling modules.
 
 ## Keyboard game
 

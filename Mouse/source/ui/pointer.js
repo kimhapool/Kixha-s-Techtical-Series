@@ -138,6 +138,70 @@ const PointerUI = (() => {
 <path d="M108 251v28m23-28-16 14 16 14" stroke="#a1b0c4" fill="none" stroke-width="6" stroke-linecap="round"/>
 </svg>`;
   }
+  let scan,
+    photoInfo = null,
+    shown = "",
+    selected = "",
+    pending = "";
+  const whiteFor = (name) => read("mouseWhite:" + name, false);
+  function showPicture(force = false) {
+    const el = $(".mProduct"),
+      model = devices[0]?.name || "";
+    if (!el) return;
+    const white = whiteFor(model),
+      key = model + ":" + white,
+      custom = read("photomouse:" + model, "");
+    if (!force && shown === key) return;
+    shown = key;
+    pending = "";
+    el.innerHTML = illustration();
+    const image = document.createElement("img");
+    image.alt = model;
+    image.draggable = false;
+    function draw(src) {
+      if (!/^data:image\/(jpeg|webp|png);base64,/.test(src)) return;
+      image.onload = () => {
+        if (shown !== key || !el.isConnected) return;
+        if (custom || !photoInfo?.artist?.startsWith("ATK")) {
+          el.replaceChildren(image);
+          return;
+        }
+        // Only key out the known white studio backdrop, starting at the edges.
+        const c = document.createElement("canvas");
+        c.width = c.height = 760;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(image, 0, 0, 760, 760);
+        const img = ctx.getImageData(0, 0, 760, 760),
+          v = img.data;
+        const queue = new Int32Array(760 * 760);
+        let size = 0;
+        function add(i) {
+          let p = i * 4;
+          if (v[p + 3] === 255 && Math.min(v[p], v[p + 1], v[p + 2]) >= 248) {
+            v[p + 3] = 0;
+            queue[size++] = i;
+          }
+        }
+        add(0);
+        for (let n = 0; n < size; n++) {
+          const i = queue[n];
+          if (i % 760) add(i - 1);
+          if (i % 760 < 759) add(i + 1);
+          if (i >= 760) add(i - 760);
+          if (i < 760 * 759) add(i + 760);
+        }
+        ctx.putImageData(img, 0, 0);
+        el.replaceChildren(c);
+      };
+      image.src = src;
+    }
+    if (!model) return;
+    if (custom) return draw(custom);
+    if (photoInfo?.key === key) return draw(photoInfo.picture);
+    if (!read("autoMousePhoto", true)) return;
+    pending = key;
+    post("mousePhoto", { model, white });
+  }
   function deviceInfo() {
     const d = devices[0];
     return (
@@ -224,8 +288,24 @@ const PointerUI = (() => {
   function receive(d) {
     if (d.mouseRaw)
       MouseTests.raw({ ...d.mouseRaw, sequence: d.meterSequence });
+    if (d.mousePhoto) {
+      const { model, white, picture } = d.mousePhoto;
+      const key = model + ":" + white;
+      if (key === pending && key === shown && picture) {
+        photoInfo = { ...picture, key };
+        showPicture(true);
+        if ($("#mMice")) $("#mMice").innerHTML = list();
+      }
+    }
     if (d.mice) {
+      const prev = JSON.stringify(devices);
       devices = d.mice.sort((a, b) => Number(b.external) - Number(a.external));
+      if (selected)
+        devices.sort(
+          (a, b) => Number(b.name === selected) - Number(a.name === selected),
+        );
+      if (prev === JSON.stringify(devices) && shown && !d.mouseSettings) return;
+      showPicture();
       if ($("#mDevice")) $("#mDevice").innerHTML = deviceInfo();
       if ($("#mMice")) $("#mMice").innerHTML = list();
     }
@@ -245,21 +325,50 @@ const PointerUI = (() => {
     if (d.mouseOk) toast("Windows 마우스 설정을 적용했습니다.");
   }
   function list() {
+    const name = devices[0]?.name || "",
+      source =
+        photoInfo?.key === shown && !read("photomouse:" + name, "")
+          ? photoInfo
+          : null;
     return (
-      devices
-        .map((d) =>
-          field(
-            d.name,
-            "<b>" +
-              esc(
-                [d.transport, d.usb, d.keys ? d.keys + "버튼" : ""]
-                  .filter(Boolean)
-                  .join(" · "),
-              ) +
-              "</b>",
-          ),
+      (devices
+        .map(
+          (d, i) =>
+            '<div class="row"><span>' +
+            esc(d.name) +
+            '<small class="mouseSource">' +
+            esc(
+              [d.transport, d.usb, d.keys ? d.keys + "버튼" : ""]
+                .filter(Boolean)
+                .join(" · "),
+            ) +
+            "</small></span>" +
+            btn("m-pick" + i, i ? "선택" : "선택됨", i ? "" : "Check") +
+            "</div>",
         )
-        .join("") || "<p>감지된 장치 없음</p>"
+        .join("") || "<p>감지된 장치 없음</p>") +
+      field(
+        "제품 사진 자동 조회",
+        btn("m-autoPic", read("autoMousePhoto", true) ? "켬" : "끔"),
+      ) +
+      (name
+        ? '<div class="bar mousePhotos">' +
+          btn("m-localPic", "사진 선택", "Upload") +
+          btn("m-originalPic", "초기화", "RotateCcw") +
+          (/VXE.*R1/i.test(name)
+            ? btn("m-colorPic", whiteFor(name) ? "흰색" : "검정", "Palette")
+            : "") +
+          "</div>"
+        : "") +
+      (source
+        ? '<small class="mouseSource">' +
+          esc(source.artist) +
+          " · " +
+          esc(source.license) +
+          "<br>" +
+          esc(source.source) +
+          "</small>"
+        : "")
     );
   }
   function profile() {
@@ -290,6 +399,29 @@ const PointerUI = (() => {
     if (a.startsWith("open-")) return nav("mTest", a.slice(5));
     if (page === "mTest") return MouseTests.action(a);
     if (page === "mGame") return Orbit.action(a);
+    const name = devices[0]?.name;
+    if (a === "localPic") return photo("mouse:" + name);
+    if (
+      a.startsWith("pick") ||
+      ["autoPic", "originalPic", "colorPic", "refreshPicture"].includes(a)
+    ) {
+      if (a.startsWith("pick")) {
+        selected = devices[+a.slice(4)].name;
+        devices.unshift(...devices.splice(+a.slice(4), 1));
+        $("#mDevice").innerHTML = deviceInfo();
+      }
+      if (a === "autoPic") {
+        photoInfo = null;
+        write("autoMousePhoto", !read("autoMousePhoto", true));
+      }
+      if (a === "originalPic" || a === "colorPic") {
+        localStorage.removeItem("photomouse:" + name);
+        write("mouseWhite:" + name, a === "colorPic" && !whiteFor(name));
+      }
+      showPicture(true);
+      if ($("#mMice")) $("#mMice").innerHTML = list();
+      return;
+    }
     if (a === "devices") {
       modal(
         "연결 장치",
@@ -300,7 +432,11 @@ const PointerUI = (() => {
       );
       return post("pointer");
     }
-    if (a === "scan") return post("pointer");
+    if (a === "scan") {
+      shown = "";
+      photoInfo = null;
+      return post("pointer");
+    }
     if (a === "profile") return profile();
     const profiles = read("mouseProfiles", []);
     if (a === "save") {
@@ -399,11 +535,16 @@ const PointerUI = (() => {
     enter(p, id) {
       if (p === "mManage") {
         update();
+        showPicture(true);
+        scan = setInterval(() => {
+          if (!document.hidden) post("mice");
+        }, 3500);
         post("pointer");
       } else if (p === "mGame") Orbit.enter();
       else MouseTests.enter(p === "mTest" ? id : null);
     },
     leave() {
+      clearInterval(scan);
       if (page === "mGame") Orbit.leave();
       else MouseTests.leave();
     },

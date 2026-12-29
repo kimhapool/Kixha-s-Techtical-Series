@@ -205,8 +205,8 @@ function animateKeys() {
 }
 function revealPage(from) {
   if (!motionOK() || splashOpen) return;
-  const dest = PointerUI.tab(page) || page;
-  from = PointerUI.tab(from) || from;
+  const dest = Sound.tab(page) || PointerUI.tab(page) || page;
+  from = Sound.tab(from) || PointerUI.tab(from) || from;
   if (from === dest && dest !== "test") return;
   const dir =
     dest === "manage" || (from === "test" && dest === "tests") ? -1 : 1;
@@ -260,7 +260,9 @@ function revealPage(from) {
   );
   if (dest === "game") return;
   if (dest === "manage") {
-    if (page === "mManage")
+    if (page === "aManage")
+      cascade(document.querySelectorAll(".soundDeck>*,.mixerRow"), 35, 25);
+    else if (page === "mManage")
       cascade($$(".mouseLayout>*,.mouseRows section"), 40, 28);
     else animateKeys();
     cascade($$(".locks button"), 150, 40, 8);

@@ -393,3 +393,33 @@ body[data-page="mGame"] main {
   position: relative;
   z-index: 0;
 }
+.mProduct :is(img, canvas) {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(1px 14px 12px #0d1d3a28);
+  transition: transform 0.35s var(--ease);
+}
+.mProduct img {
+  border-radius: 22px;
+}
+.mProduct canvas {
+  transform: scale(1.12) rotate(-9deg);
+}
+body:not(.still) .mProduct:hover :is(img, canvas) {
+  transform: scale(1.1) rotate(-3deg);
+}
+.mouseSource {
+  display: block;
+  color: var(--sub);
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  font-size: 12px;
+}
+.mousePhotos {
+  margin: 12px 0;
+}
+#mMice {
+  margin-bottom: 16px;
+}

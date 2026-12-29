@@ -18,6 +18,8 @@ class SeriesWindow : Form
     readonly WebView2 web = new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.FromArgb(202, 227, 255) };
     string laptop = "";
     bool enumerating;
+    Keyboards.Device[] mice = [];
+    DateTime micRequest;
     Keyboards.Device[] lastDevices = [];
     readonly System.Windows.Forms.Timer scanTimer = new() { Interval = 1800 };
     async Task RefreshKeyboards(bool force = false)
@@ -82,7 +84,13 @@ class SeriesWindow : Form
             s.AreHostObjectsAllowed = false; s.IsPasswordAutosaveEnabled = false; s.IsGeneralAutofillEnabled = false;
             core.NewWindowRequested += (_, e) => e.Handled = true;
             core.NavigationStarting += (_, e) => e.Cancel = e.Uri != Origin;
-            core.PermissionRequested += (_, e) => e.State = CoreWebView2PermissionState.Deny;
+            core.PermissionRequested += (_, e) => {
+                bool ok=e.PermissionKind==CoreWebView2PermissionKind.Microphone && (e.Uri==Origin||e.Uri=="https://series.local/") &&
+                  core.Source==Origin && DateTime.UtcNow<micRequest && e.IsUserInitiated;
+                e.SavesInProfile=false;
+                e.State=ok ? CoreWebView2PermissionState.Allow : CoreWebView2PermissionState.Deny;
+                micRequest=DateTime.MinValue;
+            };
             core.WebMessageReceived += Dispatch;
             core.Navigate(Origin);
             timer.Tick += async (_, _) => await UpdateState(); timer.Start();
@@ -119,8 +127,25 @@ class SeriesWindow : Form
                     var photo = await Photos.Lookup(laptop); Send(new { photo }); break;
                 case "pointer":
                     Send(new { mouseSettings = PointerSettings.Snapshot() });
-                    Send(new { mice = await Task.Run(() => Keyboards.Scan(false, true)) });
-                    break;
+                    goto case "mice";
+                case "mice":
+                    mice=await Task.Run(()=>Keyboards.Scan(false,true));
+                    Send(new { mice }); break;
+                case "mousePhoto":
+                    string model=json.GetProperty("model").GetString()??"";
+                    if(!mice.Any(m=>m.name==model))break;
+                    bool white=json.GetProperty("white").GetBoolean();
+                    var picture=await MousePictures.Get(model,white);
+                    Send(new {mousePhoto=new {model,white,picture}}); break;
+                case "audio":
+                    Send(new {audio=SoundControl.Snapshot()});break;
+                case "audioSet":
+                    SoundControl.Apply(json);
+                    Send(new {audio=SoundControl.Snapshot(),audioOk=true}); break;
+                case "audioPanel":
+                    SoundControl.Panel(json.GetProperty("panel").GetString());break;
+                case "mic":
+                    micRequest=json.GetProperty("active").GetBoolean()?DateTime.UtcNow.AddSeconds(3):DateTime.MinValue;break;
                 case "mouseApply":
                     try
                     {

@@ -5,7 +5,7 @@ static class Photos
 {
     static readonly HttpClient fetch = new(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(9), MaxResponseContentBufferSize = 6_000_000 };
     static Photos() => fetch.DefaultRequestHeaders.UserAgent.ParseAdd("KixhaTechticalSeries/1.0 (+https://github.com/kimhapool/Kixha-s-Techtical-Series)");
-    public static async Task<object?> Lookup(string model)
+    public static async Task<object?> Lookup(string model, bool mouse = false)
     {
         if (!Regex.IsMatch(model, @"^[\p{L}\d ()_.+-]{4,80}$") || !model.Any(char.IsDigit) || Regex.IsMatch(model, @"\d{10,}")) return null;
         try
@@ -17,6 +17,7 @@ static class Photos
             {
                 var title = entry.Value.GetProperty("title").GetString()!;
                 if (!title.Contains(model, StringComparison.OrdinalIgnoreCase) || Regex.IsMatch(title, "bottom|disassembl|repair|keyboard|motherboard|internals|hinge|charger|adapter|manual|battery", RegexOptions.IgnoreCase)) continue;
+                if(mouse && (!Regex.IsMatch(title,@"(?<![\p{L}\d])"+Regex.Escape(model)+@"(?![\p{L}\d+])",RegexOptions.IgnoreCase) || Regex.IsMatch(title,"receiver|switch|dongle|teardown|pcb|box|package",RegexOptions.IgnoreCase))) continue;
                 var item = entry.Value.GetProperty("imageinfo")[0];
                 if (item.GetProperty("width").GetInt32() < 950 || item.GetProperty("width").GetInt32() > 6000 || item.GetProperty("height").GetInt32() > 5000 || item.GetProperty("size").GetInt32() > 5_000_000) continue;
                 var uri = new Uri(item.GetProperty("url").GetString()!);

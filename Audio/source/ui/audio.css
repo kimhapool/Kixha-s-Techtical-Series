@@ -1,0 +1,490 @@
+.tabs:has([data-a="aTests"].selected) .tabFill {
+  left: calc(4px + (100% - 8px) / 3);
+}
+.tabs:has([data-a="aGame"].selected) .tabFill {
+  left: calc(4px + (100% - 8px) * 2 / 3);
+}
+.soundDeck {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  gap: 30px;
+  align-items: start;
+}
+.soundDeck aside {
+  position: sticky;
+  top: 30px;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 7vh 0;
+}
+.soundDeck aside b {
+  font-size: 20px;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.soundDeck aside > span {
+  color: var(--sub);
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+.soundDeck aside .studioArt,
+.soundDeck aside .studioArt:enabled:hover {
+  border: 0;
+  box-shadow: none;
+  background: none;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6%;
+  padding: 0;
+  margin-bottom: 26px;
+  perspective: 660px;
+}
+.cabinet {
+  width: 42%;
+  aspect-ratio: 0.61;
+  position: relative;
+  background: linear-gradient(115deg, #444953, #20232a 45%, #101216 94%);
+  border-radius: 10%;
+  box-shadow:
+    inset 2px 2px 2px #e5f5ff57,
+    inset -3px -2px 4px #000b,
+    0 17px 16px -9px #0419376b,
+    0 4px 4px -3px #0009;
+  transform: rotateY(14deg);
+  transition: transform 0.45s var(--ease);
+}
+.cabinet + .cabinet {
+  transform: rotateY(-14deg);
+}
+body:not(.still) .studioArt:hover .cabinet {
+  transform: rotateY(0) translateY(-4px);
+}
+.tweeter,
+.woofer {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow:
+    0 1px 1px #ebf6ff63,
+    inset 0 2px 4px #000;
+  background: radial-gradient(
+    circle at 48% 44%,
+    #95989e 0,
+    #26282e 17%,
+    #0d0c0e 20%,
+    #393f48 26%,
+    #51545a 28%,
+    #171b21 53%,
+    #090b11 60%,
+    #565960 62%,
+    #17191d 69%
+  );
+}
+.tweeter {
+  width: 45%;
+  top: 8%;
+}
+.woofer {
+  width: 80%;
+  top: 40%;
+  background: radial-gradient(
+    #151922 24%,
+    #111318 43%,
+    #08090c 51%,
+    #393d42 57%,
+    #121317 62%,
+    #63656e 64%,
+    #17181b 67%
+  );
+}
+.woofer i {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 47% 44%,
+      #62646a,
+      #101219 24%,
+      #06070c 26%,
+      transparent 30%
+    ),
+    conic-gradient(
+      from 224deg,
+      #303744,
+      #8795a1,
+      #363b40,
+      #1c222c,
+      #59646e,
+      #818994,
+      #292e3c
+    );
+  box-shadow: inset 0 1px 5px #000;
+}
+.cabinet em {
+  position: absolute;
+  bottom: 6%;
+  left: 49%;
+  width: 4px;
+  height: 4px;
+  border-radius: 9px;
+  background: #b4edff;
+  box-shadow: 0 0 8px 2px #1682fd;
+}
+.cabinet em.off {
+  background: #ff9545;
+  box-shadow: 0 0 8px #f50;
+}
+.soundStack {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.soundCard h3,
+.soundMix h3 {
+  margin: 0;
+}
+.soundCard h3 svg,
+.soundMix h3 svg {
+  color: var(--accent);
+}
+.soundCard .between,
+.soundMix .between {
+  margin-bottom: 11px;
+}
+.soundCard select {
+  width: 100%;
+  font-size: 16px;
+  font-weight: 590;
+}
+.sndFormat {
+  color: var(--sub);
+  font-size: 13px;
+  margin: 10px 2px;
+}
+.sndFader,
+.mixerRow,
+.sndChannels .row {
+  gap: 10px;
+}
+.sndFader input,
+.mixerRow input,
+.sndChannels input {
+  min-width: 40px;
+  flex: 1;
+  accent-color: var(--accent);
+}
+.soundStack output {
+  min-width: 40px;
+  font-size: 14px;
+}
+.sndChannels,
+.sndActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.sndChannels .row {
+  flex: 1;
+  min-width: 160px;
+  border: 0;
+  font-size: 13px;
+}
+.sndChannels .row > span {
+  flex: none;
+}
+.sndActions {
+  margin-top: 12px;
+  gap: 8px;
+}
+.soundStack .circle {
+  width: 32px;
+  height: 32px;
+}
+.mixerRow {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  border-top: 1px solid var(--line);
+}
+.mixerRow b {
+  flex: 0 0 32%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  font-weight: 530;
+}
+.mixDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8d9aab;
+}
+.mixDot.on {
+  background: #23b47e;
+}
+@media (max-width: 950px) {
+  .soundDeck {
+    grid-template-columns: 30% 1fr;
+    gap: 16px;
+  }
+  .soundDeck aside .bar {
+    flex-direction: column;
+  }
+  .sndChannels .row {
+    min-width: 130px;
+  }
+  .soundCard input[type="range"] {
+    width: 82px;
+  }
+  .mixerRow input {
+    width: 65px;
+  }
+}
+.audioLibrary .features {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#asFind {
+  color: inherit;
+  background: var(--paper);
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  font: inherit;
+}
+#asEmpty {
+  padding: 20vh 0;
+  text-align: center;
+  color: var(--sub);
+}
+.sonicScope {
+  height: clamp(240px, 50vh, 545px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: center;
+}
+.sonicScope canvas {
+  min-height: 0;
+  flex: 1;
+  width: 95%;
+  display: block;
+}
+.sonicRead {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.sonicRead b {
+  font-size: clamp(32px, 5vh, 64px);
+  letter-spacing: -0.045em;
+}
+.sonicRead span,
+#asHint {
+  color: var(--sub);
+}
+.asControls,
+.asControls label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.asControls {
+  padding-top: 25px;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.asControls .bar:empty {
+  display: none;
+}
+.asControls input {
+  accent-color: var(--accent);
+}
+.asControls #asRun .primary {
+  padding: 11px 24px;
+  font-size: 16px;
+  border-radius: 24px;
+}
+@media (max-height: 630px) {
+  .sonicScope {
+    height: 47vh;
+  }
+  .asControls {
+    padding-top: 12px;
+    gap: 8px;
+  }
+}
+body[data-page^="a"] button.primary:hover:enabled,
+.orbit button.primary:hover:enabled {
+  background-color: #0868dc;
+  color: white;
+}
+.asControls label {
+  white-space: nowrap;
+}
+.asControls label input {
+  width: clamp(96px, 15vw, 200px);
+}
+.asControls label output {
+  min-width: 58px;
+}
+@media (max-width: 920px) {
+  .asControls {
+    gap: 9px;
+  }
+  .asControls label {
+    gap: 6px;
+  }
+  .asControls label input {
+    width: 98px;
+  }
+}
+body[data-page="aGame"] main {
+  padding: 0 13px 13px;
+}
+#pulse {
+  position: relative;
+  height: 100%;
+  min-height: 300px;
+  border-radius: 22px;
+  overflow: hidden;
+  isolation: isolate;
+  color: white;
+  background: #0a0921;
+  font-variant-numeric: tabular-nums;
+}
+#pulse canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#pulse button,
+#plTop label {
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 30px;
+  background: #1616328c;
+  backdrop-filter: blur(18px);
+  border: 1px solid #ffffff35;
+  box-shadow: inset 0 1px 0 #ffffff14;
+}
+#plTop,
+#plMenu .plRow,
+.plTune {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+}
+#plTop {
+  position: absolute;
+  right: 15px;
+  top: 14px;
+  z-index: 3;
+}
+#plTop label {
+  padding: 0 12px;
+  font-size: 12px;
+}
+#plTop input {
+  width: 80px;
+  accent-color: #93edff;
+}
+#plTop output {
+  width: 32px;
+  text-align: right;
+}
+#pulse button:hover {
+  background: #6869999e;
+}
+#plMenu {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: clamp(8px, 2vh, 16px);
+  background: linear-gradient(
+    transparent 14%,
+    #10092c22 31%,
+    #090625c2 51%,
+    #120b2aa1 63%,
+    transparent 81%
+  );
+  text-shadow: 0 3px 16px #170f41;
+}
+#pulse [hidden] {
+  display: none;
+}
+#plMenu h1 {
+  font-size: clamp(32px, 7.6vh, 72px);
+  color: #fff;
+  font-weight: 850;
+  letter-spacing: -0.065em;
+  line-height: 1.14;
+  margin: 0;
+}
+.plTune b {
+  font-size: 16px;
+  font-weight: 620;
+  min-width: 177px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+.plTune small {
+  font-size: 12px;
+  color: #dbd9ff;
+}
+#plMenu p {
+  margin: 0;
+  font-size: 15px;
+  color: #e4e6ff;
+}
+#plMenu .plRow button {
+  font-size: 15px;
+  padding: 0 23px;
+  height: 42px;
+  font-weight: 650;
+}
+#plMenu .plRow button:last-child {
+  background: #f6f6ff;
+  color: #191431;
+  min-width: 128px;
+}
+#plMenu .plRow button:last-child:hover {
+  background: #b0faff;
+}
+@media (max-width: 560px) {
+  #plTop input {
+    width: 48px;
+  }
+  #plTop output {
+    display: none;
+  }
+}
+#plTop output {
+  color: white;
+  font-size: 12px;
+  font-weight: 550;
+}
+#plMenu .plTune small {
+  color: #f4eaff;
+}

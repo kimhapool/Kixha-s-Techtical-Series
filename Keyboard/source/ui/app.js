@@ -150,6 +150,8 @@ function style() {
 function nav(dest, tx = null) {
   const from = page;
   if (PointerUI.tab(page)) PointerUI.leave();
+  if (Sound.tab(page)) Sound.leave();
+  const audio = Sound.tab(dest);
   const mouse = PointerUI.tab(dest);
   if (current) stopTest();
   if (from === "game") HanRiver.leave();
@@ -158,7 +160,7 @@ function nav(dest, tx = null) {
   if (dest === "manage" || dest === "tests") lastTab = dest;
   document.body.classList.toggle("home", page === "home");
   document.body.dataset.page = page;
-  let tab = mouse || (page === "test" ? "tests" : page);
+  let tab = audio || mouse || (page === "test" ? "tests" : page);
   const k = ["manage", "tests", "game"].includes(tab);
   $("header").innerHTML =
     '<div class="bar"><div class="lights">' +
@@ -178,24 +180,30 @@ function nav(dest, tx = null) {
     (page === "home"
       ? '<img class="logo" src="logo.svg"><b>Kixha’s Techtical Series</b>'
       : ib("home", "데스크탑", "Grid3x3") +
-        (mouse ? "<b>Mouse</b>" : k ? "<b>Keyboard</b>" : "")) +
+        (audio
+          ? "<b>Audio</b>"
+          : mouse
+            ? "<b>Mouse</b>"
+            : k
+              ? "<b>Keyboard</b>"
+              : "")) +
     "</div>" +
     (k
       ? '<div class="tabs"><i class="tabFill"></i>' +
         btn(
-          mouse ? "mManage" : "manage",
+          audio ? "aManage" : mouse ? "mManage" : "manage",
           "관리",
           "SlidersHorizontal",
           tab === "manage" ? "selected" : "",
         ) +
         btn(
-          mouse ? "mTests" : "tests",
+          audio ? "aTests" : mouse ? "mTests" : "tests",
           "테스트",
           "Activity",
           tab === "tests" ? "selected" : "",
         ) +
         btn(
-          mouse ? "mGame" : "game",
+          audio ? "aGame" : mouse ? "mGame" : "game",
           "미니게임",
           "Gamepad2",
           tab === "game" ? "selected" : "",
@@ -207,22 +215,25 @@ function nav(dest, tx = null) {
     ib("history", "테스트 기록", "History") +
     ib("settings", "설정", "Settings") +
     "</div>";
-  $("main").innerHTML = mouse
-    ? PointerUI.view(dest, tx)
-    : page === "home"
-      ? home()
-      : page === "game"
-        ? HanRiver.view()
-        : page === "manage"
-          ? manage()
-          : page === "tests"
-            ? library()
-            : page === "test"
-              ? testView(tx)
-              : page === "settings"
-                ? settings()
-                : historyView();
+  $("main").innerHTML = audio
+    ? Sound.view(dest, tx)
+    : mouse
+      ? PointerUI.view(dest, tx)
+      : page === "home"
+        ? home()
+        : page === "game"
+          ? HanRiver.view()
+          : page === "manage"
+            ? manage()
+            : page === "tests"
+              ? library()
+              : page === "test"
+                ? testView(tx)
+                : page === "settings"
+                  ? settings()
+                  : historyView();
   $("main").scrollTop = 0;
+  if (audio) Sound.enter(dest, tx);
   if (mouse) PointerUI.enter(dest, tx);
   clock();
   if (page === "test") initTest(tx);
@@ -317,11 +328,13 @@ function home() {
           '<button class="launch ' +
           ["green", "violet", "blue", "coral"][i] +
           '" ' +
-          (i === 1
-            ? 'data-a="mManage"'
-            : i === 2
-              ? 'data-a="manage"'
-              : 'disabled title="준비 중"') +
+          (i === 3
+            ? 'data-a="aManage"'
+            : i === 1
+              ? 'data-a="mManage"'
+              : i === 2
+                ? 'data-a="manage"'
+                : 'disabled title="준비 중"') +
           "><i>" +
           '<img alt="" src="' +
           ["monitor", "mouse", "keyboard", "audio"][i] +
@@ -634,7 +647,16 @@ function historyView() {
       : '<div class="empty">' +
         svg("History", 42) +
         "저장된 기록이 없습니다." +
-        btn("tests", "테스트 열기", "Activity", "primary") +
+        btn(
+          Sound.tab(returnPage)
+            ? "aTests"
+            : PointerUI.tab(returnPage)
+              ? "mTests"
+              : "tests",
+          "테스트 열기",
+          "Activity",
+          "primary",
+        ) +
         "</div>") +
     "</div>"
   );
@@ -659,6 +681,7 @@ function photo(k) {
       if (write("photo" + k, canvas.toDataURL("image/webp", 0.91))) {
         toast("사진을 저장했습니다.");
         if (page === "home") nav("home");
+        if (page === "mManage") PointerUI.action("refreshPicture");
       }
     } catch {
       toast("사진 파일을 열 수 없습니다.");
@@ -668,6 +691,8 @@ function photo(k) {
 }
 
 function go(a) {
+  if (Sound.tab(a)) return page === a ? undefined : nav(a);
+  if (a.startsWith("a-")) return Sound.action(a.slice(2));
   if (PointerUI.tab(a)) return page === a ? undefined : nav(a);
   if (a.startsWith("m-")) return PointerUI.action(a.slice(2));
   if (a === "replay") {
@@ -702,7 +727,13 @@ function go(a) {
   if (["settings", "history"].includes(a)) {
     if (!["settings", "history"].includes(page))
       returnPage =
-        page === "mTest" ? "mTests" : page === "test" ? "tests" : page;
+        page === "aTest"
+          ? "aTests"
+          : page === "mTest"
+            ? "mTests"
+            : page === "test"
+              ? "tests"
+              : page;
     return nav(a);
   }
   if (a === "back") return nav(page === "test" ? "tests" : returnPage);
@@ -796,9 +827,9 @@ function go(a) {
   if (a === "credits")
     return modal(
       "크레딧",
-      '<div class="credits"><img width="76" src="logo.svg"><h2>Kixha’s Techtical Series</h2><p>Keyboard · Mouse · ' +
+      '<div class="credits"><img width="76" src="logo.svg"><h2>Kixha’s Techtical Series</h2><p>Keyboard · Mouse · Audio · ' +
         esc(version) +
-        "</p><p>Pretendard · Lucide · Simple Icons</p><small>Powered By Kixha's R.Q.H</small>" +
+        "</p><p>Pretendard · Lucide · Simple Icons · NAudio</p><small>Powered By Kixha's R.Q.H</small>" +
         (pc?.source
           ? "<small>" +
             esc(pc.artist) +
@@ -884,6 +915,7 @@ document.addEventListener("change", (e) => {
   style();
 });
 function receive(data) {
+  Sound.receive(data);
   PointerUI.receive(data);
   if (data.version) version = data.version;
   if (data.photo && pc) {

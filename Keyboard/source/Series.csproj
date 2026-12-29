@@ -4,11 +4,14 @@
   <UseWindowsForms>true</UseWindowsForms><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
   <AssemblyName>KixhaSeries</AssemblyName><ApplicationIcon>Keyboard.ico</ApplicationIcon>
   <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-  <Product>Kixha's Techtical Series</Product><Company>Kixha</Company><Version>1.5.1</Version>
+  <Product>Kixha's Techtical Series</Product><Company>Kixha</Company><Version>1.6.0</Version>
   <RuntimeIdentifier>win-x64</RuntimeIdentifier><SelfContained>true</SelfContained>
   <DebugType>none</DebugType><PublishSingleFile>true</PublishSingleFile><IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
 </PropertyGroup>
 <ItemGroup>
+  <PackageReference Include="NAudio.Wasapi" Version="2.3.0" />
+  <Compile Include="../../Audio/source/*.cs" Link="%(Filename)%(Extension)" />
+  <Content Include="../../Audio/source/ui/*" Link="ui/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   <Compile Include="../../Mouse/source/*.cs" Link="%(Filename)%(Extension)" />
   <Content Include="../../Mouse/source/ui/*" Link="ui/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
